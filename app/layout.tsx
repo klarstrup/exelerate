@@ -36,13 +36,13 @@ function shuffleArray(array: unknown[]) {
     [array[i], array[j]] = [array[j], array[i]];
   }
 }
+shuffleArray(backgrounds);
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  shuffleArray(backgrounds);
   const [background] = backgrounds;
 
   return (
