@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     description: "Danish Power Thrash Metal quartet from Copenhagen",
     url: "/",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 const backgrounds = [
