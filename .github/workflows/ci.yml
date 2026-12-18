@@ -23,3 +23,6 @@ jobs:
 
       # Builds, then type-checks and lints in parallel (see "ci" in package.json).
       - run: bun run ci
+        env:
+          # The build test-renders the page with live Songkick data.
+          SONGKICK_APIKEY: ${{ secrets.SONGKICK_APIKEY }}

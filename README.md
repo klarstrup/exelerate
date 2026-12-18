@@ -1,34 +1,28 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# exelerate.dk
 
-## Getting Started
+The website of the band Exelerate. One page, no framework, no client-side JavaScript.
 
-First, run the development server:
+## How it works
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
+- `lib/page.tsx` and `lib/document.tsx` are React components that are only ever rendered to an HTML string.
+- `lib/handler.ts` is a Vercel Function that renders the page on request. Vercel's CDN caches the result for 200 minutes and keeps serving the old copy while a new one renders.
+- Shows, the band list and concert details come from Songkick (`lib/actions.ts`). If Songkick is unreachable, the saved responses in `lib/songkick-snapshot.json` are used and the CDN retries after 10 minutes.
+- Reviews live in `lib/reviews.ts`.
+- `public/` is served as is (the rider pages, the share image, the icon).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commands
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| --- | --- |
+| `bun run build` | Compiles Tailwind, resizes images, hashes assets, bundles the function into `.vercel/output` and test-renders the page |
+| `bun run start` | Serves the built site at http://localhost:3000 |
+| `bun run ci` | Build, type check (`bun check`) and lint (`oxlint`) |
+| `bun run snapshot` | Refreshes `lib/songkick-snapshot.json` from Songkick |
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+There is no dev server: run `bun run build && bun run start` after a change.
 
-## Learn More
+`SONGKICK_APIKEY` must be set in `.env.local` locally, and in Vercel and GitHub Actions.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Vercel runs `bun run build` and deploys `.vercel/output` (Vercel's Build Output format, written by `scripts/build.ts`). Pushing to `main` deploys to production.

@@ -5,6 +5,7 @@
 // Run with `bun run build`; preview the result with `bun run start`.
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import tailwind from "@tailwindcss/postcss";
 import postcss from "postcss";
 import sharp from "sharp";
@@ -39,15 +40,43 @@ async function responsive(file: string, name: string, widths: [number, number]) 
   return { src: large, srcSet: `${small} 1x, ${large} 2x`, width, height };
 }
 
-const [logo, ftvLogo, madness, impendingDoom, fontLatin, fontLatinExt] =
+const hashed = (file: string, name: string, extension: string) =>
+  source(file).then((data) => asset(name, extension, data));
+/** A square PNG icon cut from the 512px original in public/icon.png. */
+const icon = async (size: number) =>
+  asset(
+    `icon-${size}`,
+    "png",
+    await sharp(new URL("public/icon.png", root).pathname)
+      .resize(size, size)
+      .png({ compressionLevel: 9, palette: true, quality: 90, effort: 10 })
+      .toBuffer(),
+  );
+
+const [logo, ftvLogo, fontLatin, fontLatinExt, favicon, touchIcon] =
   await Promise.all([
     responsive("logo.png", "logo", [384, 640]),
     responsive("ftv-logo.png", "ftv-logo", [96, 256]),
-    source("the_madness_bg_cut.jpg").then((data) => asset("the-madness", "jpg", data)),
-    source("impending_doom_bg_cut_720_ffmpeg_24.jpg").then((data) => asset("impending-doom", "jpg", data)),
-    source("fonts/bebas-neue-latin.woff2").then((data) => asset("bebas-neue-latin", "woff2", data)),
-    source("fonts/bebas-neue-latin-ext.woff2").then((data) => asset("bebas-neue-latin-ext", "woff2", data)),
+    hashed("fonts/bebas-neue-latin.woff2", "bebas-neue-latin", "woff2"),
+    hashed("fonts/bebas-neue-latin-ext.woff2", "bebas-neue-latin-ext", "woff2"),
+    icon(96),
+    icon(180),
   ]);
+// Each background: a still shown while the video loads, and the video as AV1
+// (about half the size) with H.264 for browsers that cannot play it.
+const [madness, impendingDoom] = await Promise.all(
+  [
+    ["the-madness", "the_madness_bg_cut.jpg", "the_madness_bg_cut"],
+    ["impending-doom", "impending_doom_bg_cut_720_ffmpeg_24.jpg", "impending_doom_bg_cut_720"],
+  ].map(async ([name, still, video]) => {
+    const [image, av1, h264] = await Promise.all([
+      hashed(still, name, "jpg"),
+      hashed(`video/${video}_av1.mp4`, `${name}-av1`, "mp4"),
+      hashed(`video/${video}_ffmpeg_24.mp4`, `${name}-h264`, "mp4"),
+    ]);
+    return { image, av1, h264 };
+  }),
+);
 
 // Tailwind compiles globals.css, scanning the project for the classes in use.
 const cssPath = new URL("lib/globals.css", root).pathname;
@@ -61,7 +90,15 @@ const { css } = await postcss([tailwind({ optimize: { minify: true } })]).proces
 await writeFile(
   new URL("lib/assets.generated.json", root),
   JSON.stringify(
-    { css, logo, ftvLogo, backgrounds: { madness, impendingDoom }, fontPreload: fontLatin },
+    {
+      css,
+      logo,
+      ftvLogo,
+      favicon,
+      touchIcon,
+      backgrounds: { madness, impendingDoom },
+      fontPreload: fontLatin,
+    },
     null,
     1,
   ) + "\n",
@@ -133,4 +170,29 @@ await writeFile(
   ),
 );
 
+// Render the page once with the bundled function, so a build that cannot
+// produce the page fails here instead of going live.
+const page = { status: 0, html: "" };
+await createRequire(import.meta.url)(functionFile.pathname)(
+  {},
+  {
+    setHeader() {},
+    set statusCode(status: number) {
+      page.status = status;
+    },
+    end(html: string) {
+      page.html = html;
+    },
+  },
+);
+const reviewCards = page.html.match(/<li[ >]/g)?.length ?? 0;
+if (page.status !== 200 || reviewCards < 50 || !page.html.includes('id="playmates"')) {
+  throw new Error(
+    `Test render failed: status ${page.status}, ${reviewCards} review cards, ${page.html.length} bytes`,
+  );
+}
+
+console.log(
+  `Test render OK: ${reviewCards} review cards, ${(page.html.length / 1024).toFixed(0)} KB of HTML.`,
+);
 console.log(`Built .vercel/output (function ${(bundle.outputs[0].size / 1024).toFixed(0)} KB).`);
