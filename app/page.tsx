@@ -47,8 +47,74 @@ export default async function Home() {
       ])
     : [];
 
+  // Structured data for search engines: the band, the new album and upcoming shows.
+  const bandRef = {
+    "@type": "MusicGroup",
+    "@id": "https://exelerate.dk/#band",
+    name: "Exelerate",
+    url: "https://exelerate.dk",
+  };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        ...bandRef,
+        description: "Danish Power Thrash Metal quartet from Copenhagen",
+        genre: ["Power Metal", "Thrash Metal"],
+        foundingLocation: { "@type": "City", name: "Copenhagen" },
+        image: "https://exelerate.dk/opengraph-image.jpg",
+        logo: "https://exelerate.dk/icon.png",
+        member: [
+          "Stefan Jensen",
+          "Io Klarstrup",
+          "Mads Nikolai Sørensen",
+          "Stig Eilsøe-Madsen",
+        ].map((name) => ({ "@type": "Person", name })),
+        album: {
+          "@type": "MusicAlbum",
+          name: "Hell for the Helpless",
+          byArtist: { "@id": bandRef["@id"] },
+          url: "https://exelerate.bandcamp.com/album/hell-for-the-helpless",
+        },
+        sameAs: [
+          "https://www.facebook.com/Exelerateband",
+          "https://www.instagram.com/exeleratedk",
+          "https://open.spotify.com/artist/0jRw54h5J5HeIkexDiOHZC",
+          "https://youtube.com/user/ExelerateDK",
+          "https://exelerate.bandcamp.com",
+          "https://www.songkick.com/artists/6777179-exelerate",
+        ],
+      },
+      ...(nextShows ?? []).map((show) => ({
+        "@type": show.type === "Festival" ? "Festival" : "MusicEvent",
+        name: show.displayName,
+        startDate: show.start.datetime ?? String(show.start.date),
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        url: show.uri,
+        location: {
+          "@type": "Place",
+          name: show.venue?.displayName ?? show.location.city,
+          address: show.location.city,
+        },
+        performer: show.performance.map((p) =>
+          p.displayName === "Exelerate"
+            ? bandRef
+            : { "@type": "MusicGroup", name: p.displayName, url: p.artist.uri },
+        ),
+      })),
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // oxlint-disable-next-line react/no-danger -- JSON-LD; "<" is escaped below
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c"),
+        }}
+      />
       <SkullDefs />
       <Image
         src={logoImg.src}
