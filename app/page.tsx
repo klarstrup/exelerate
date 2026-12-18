@@ -8,36 +8,26 @@ import { cacheLife } from "next/cache";
 import Image from "next/image";
 import { Fragment } from "react";
 import { twMerge } from "tailwind-merge";
-import { getBandsWeHavePlayedWith } from "./actions";
+import {
+  getBandsWeHavePlayedWith,
+  getEvent,
+  getUpcomingEvents,
+} from "./actions";
 import FTVLogo from "./ftv-logo.png";
 import logoImg from "./logo.png";
 import { testimonials } from "./reviews";
 import { ScoreSkulls, SkullDefs } from "./skull";
-import { Songkick } from "./songkick";
 
 export default async function Home() {
   "use cache";
   // Songkick data: regenerate every 200 minutes, like the old per-fetch revalidate.
   cacheLife({ revalidate: 12000 });
 
-  const nextShows: Songkick.Event[] | undefined = await fetch(
-    `https://api.songkick.com/api/3.0/artists/6777179-exelerate/calendar.json?apikey=${process.env.SONGKICK_APIKEY}`,
-  )
-    .then((res) => res.json())
-    .then((res) => res.resultsPage?.results?.event);
+  const nextShows = await getUpcomingEvents(6777179);
   const bandsWeHavePlayedWith = await getBandsWeHavePlayedWith();
-  const [nextShow, ticketLink] = nextShows?.[0]?.uri
+  const [nextShow, ticketLink] = nextShows[0]?.uri
     ? await Promise.all([
-        fetch(
-          `https://api.songkick.com/api/3.0/events/${nextShows[0].id}.json?apikey=${process.env.SONGKICK_APIKEY}`,
-        )
-          .then((res) => res.json())
-          .then(
-            (res) =>
-              res.resultsPage?.results?.event as
-                | Songkick.EventDetails
-                | undefined,
-          ),
+        getEvent(nextShows[0].id),
         fetch(nextShows[0].uri)
           .then((r) => r.text())
           .then((html) => {
@@ -85,7 +75,7 @@ export default async function Home() {
           "https://www.songkick.com/artists/6777179-exelerate",
         ],
       },
-      ...(nextShows ?? []).map((show) => ({
+      ...nextShows.map((show) => ({
         "@type": show.type === "Festival" ? "Festival" : "MusicEvent",
         name: show.displayName,
         startDate: show.start.datetime ?? String(show.start.date),
@@ -262,7 +252,7 @@ export default async function Home() {
                 </a>
               </>
             ) : null}
-            {nextShows && nextShows.length > 1 ? (
+            {nextShows.length > 1 ? (
               <span
                 className="whitespace-nowrap"
                 style={{ fontSize: "0.75em" }}
@@ -322,7 +312,7 @@ export default async function Home() {
           </a>
         </div>
       </div>
-      <ul className="relative z-2 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
+      <ul className="reviews relative z-2 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
         {await Promise.all(
           Array.from(testimonials)
             .toSorted((a, b) => compareDesc(a.date, b.date))
@@ -349,63 +339,43 @@ export default async function Home() {
             })
             .map(async (testimonial) => {
               const songkickConcert = testimonial.songkickId
-                ? await fetch(
-                    `https://api.songkick.com/api/3.0/events/${testimonial.songkickId}.json?apikey=${process.env.SONGKICK_APIKEY}`,
-                  )
-                    .then((res) => res.json())
-                    .then(
-                      (res) =>
-                        res.resultsPage?.results?.event as
-                          | Songkick.EventDetails
-                          | undefined,
-                    )
+                ? await getEvent(testimonial.songkickId)
                 : undefined;
 
-              const particularlyGood =
-                testimonial.score &&
-                (testimonial.scoreMax === 100
-                  ? testimonial.score! / 10
-                  : testimonial.score!) /
-                  (testimonial.scoreMax === 100 ? 10 : testimonial.scoreMax) >=
-                  0.75;
-
-              const extremelyGood =
-                testimonial.score &&
-                (testimonial.scoreMax === 100
-                  ? testimonial.score! / 10
-                  : testimonial.score!) /
-                  (testimonial.scoreMax === 100 ? 10 : testimonial.scoreMax) >=
-                  0.9;
-
-              const perfectlyGood =
-                testimonial.score &&
-                (testimonial.scoreMax === 100
-                  ? testimonial.score! / 10
-                  : testimonial.score!) /
-                  (testimonial.scoreMax === 100 ? 10 : testimonial.scoreMax) >=
-                  1;
+              // 0-3: how much the score earns the card in width and type size.
+              const ratio =
+                testimonial.score && testimonial.scoreMax
+                  ? testimonial.score / testimonial.scoreMax
+                  : 0;
+              const tier =
+                ratio >= 1 ? 3 : ratio >= 0.9 ? 2 : ratio >= 0.75 ? 1 : 0;
+              // Shorter quotes get bigger type; see the .q0-.q9 steps in globals.css.
+              const { length } = testimonial.pullQuote;
+              const lengthStep =
+                length > 160
+                  ? 0
+                  : length > 80
+                    ? 1
+                    : length > 40
+                      ? 2
+                      : length > 20
+                        ? 3
+                        : length > 10
+                          ? 4
+                          : 5;
+              const quoteSize = lengthStep + [0, 2, 3, 4][tier];
 
               return (
                 <li
                   key={testimonial.url}
-                  className={
-                    "p-2 lg:p-4 rounded-lg bg-gray-200/50 text-white shadow-lg shadow-black/40 flex flex-col justify-between backdrop-blur-sm " +
-                    (perfectlyGood
-                      ? "xl:col-span-4 lg:col-span-3 md:col-span-2"
-                      : extremelyGood
-                        ? "lg:col-span-3 md:col-span-2"
-                        : particularlyGood
-                          ? "md:col-span-2"
-                          : "")
-                  }
+                  className={tier ? `t${tier}` : undefined}
                 >
-                  <div className="flex items-start text-shadow-md text-shadow-black/40 justify-between">
-                    <div className="flex flex-col flex-1">
+                  <div>
+                    <div>
                       <a
                         href={testimonial.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-shadow-md text-shadow-black/40 font-bold text-xl whitespace-nowrap"
                       >
                         {testimonial.source}
                       </a>
@@ -414,8 +384,6 @@ export default async function Home() {
                           href={`https://www.songkick.com/concerts/${testimonial.songkickId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{ color: "white !important" }}
-                          className="text-shadow-md text-shadow-black/40 whitespace-nowrap"
                         >
                           {songkickConcert ? (
                             <>
@@ -453,8 +421,7 @@ export default async function Home() {
                           href={`https://www.metal-archives.com/albums/x/x/${testimonial.release.metalArchivesAlbumId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-shadow-md text-shadow-black/40"
-                          style={{ color: "white !important" }}
+                          className="release"
                         >
                           &quot;
                           {testimonial.release.title}
@@ -471,61 +438,8 @@ export default async function Home() {
                       />
                     ) : null}
                   </div>
-                  <div className="flex-1 flex flex-col justify-center items-center">
-                    <p
-                      className={
-                        "text-gray-900 text-shadow-md text-shadow-white/10 text-justify text-pretty " +
-                        (perfectlyGood
-                          ? testimonial.pullQuote.length > 160
-                            ? "text-4xl lg:text-5xl"
-                            : testimonial.pullQuote.length > 80
-                              ? "text-5xl lg:text-6xl"
-                              : testimonial.pullQuote.length > 40
-                                ? "text-6xl lg:text-7xl"
-                                : testimonial.pullQuote.length > 20
-                                  ? "text-7xl lg:text-8xl"
-                                  : testimonial.pullQuote.length > 10
-                                    ? "text-8xl lg:text-9xl"
-                                    : "text-9xl lg:text-[12rem]"
-                          : extremelyGood
-                            ? testimonial.pullQuote.length > 160
-                              ? "text-3xl lg:text-4xl"
-                              : testimonial.pullQuote.length > 80
-                                ? "text-4xl lg:text-5xl"
-                                : testimonial.pullQuote.length > 40
-                                  ? "text-5xl lg:text-6xl"
-                                  : testimonial.pullQuote.length > 20
-                                    ? "text-6xl lg:text-7xl"
-                                    : testimonial.pullQuote.length > 10
-                                      ? "text-7xl lg:text-8xl"
-                                      : "text-8xl lg:text-9xl"
-                            : particularlyGood
-                              ? testimonial.pullQuote.length > 160
-                                ? "text-2xl lg:text-3xl"
-                                : testimonial.pullQuote.length > 80
-                                  ? "text-3xl lg:text-4xl"
-                                  : testimonial.pullQuote.length > 40
-                                    ? "text-4xl lg:text-5xl"
-                                    : testimonial.pullQuote.length > 20
-                                      ? "text-5xl lg:text-6xl"
-                                      : testimonial.pullQuote.length > 10
-                                        ? "text-6xl lg:text-7xl"
-                                        : "text-7xl lg:text-8xl"
-                              : testimonial.pullQuote.length > 160
-                                ? "text-lg lg:text-xl"
-                                : testimonial.pullQuote.length > 80
-                                  ? "text-xl lg:text-2xl"
-                                  : testimonial.pullQuote.length > 40
-                                    ? "text-2xl lg:text-3xl"
-                                    : testimonial.pullQuote.length > 20
-                                      ? "text-3xl lg:text-4xl"
-                                      : testimonial.pullQuote.length > 10
-                                        ? "text-4xl lg:text-5xl"
-                                        : "text-5xl lg:text-6xl")
-                      }
-                    >
-                      {testimonial.pullQuote}
-                    </p>
+                  <div>
+                    <p className={`q${quoteSize}`}>{testimonial.pullQuote}</p>
                   </div>
                 </li>
               );
@@ -553,7 +467,6 @@ export default async function Home() {
                 key={band.id}
                 href={band.uri}
                 target="_blank"
-                className="bandCard shadow-lg shadow-black/40 flex flex-1 rounded-[33%] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none aspect-square text-center"
                 style={{
                   backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
                 }}
@@ -577,7 +490,6 @@ export default async function Home() {
                 key={band.id}
                 href={band.uri}
                 target="_blank"
-                className="bandCard shadow-lg shadow-black/40 lex flex-1 rounded-[33px] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center"
                 style={{
                   backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
                 }}

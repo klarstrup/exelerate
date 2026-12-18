@@ -96,9 +96,9 @@ a.ftvLink:hover img {
 }
 
 /* Band tiles in the "playmates" grids; the avatar is set inline per band. */
-a.bandCard,
-a.bandCard:hover,
-a.bandCard:active {
+.lazyBands a,
+.lazyBands a:hover,
+.lazyBands a:active {
   background-color: rgba(0, 0, 0, 0.5);
   background-size: cover;
   background-position: center;
@@ -124,4 +124,92 @@ a.bandCard:active {
     margin: -4vh -16px 0;
     padding: 0 16px;
   }
+}
+
+/* Review cards and band tiles repeat 56 and 75 times, so their utilities live
+   here once instead of in every element's class attribute. The markup is
+   ul.reviews > li[.t1-.t3] > div (source, concert/release link, skulls)
+                            + div > p.q0-.q9 (the pull quote). */
+@layer components {
+  .reviews > li {
+    @apply p-2 lg:p-4 rounded-lg bg-gray-200/50 text-white shadow-lg shadow-black/40 flex flex-col justify-between backdrop-blur-sm;
+  }
+  /* Better scores get wider cards. */
+  .reviews > .t1 {
+    @apply md:col-span-2;
+  }
+  .reviews > .t2 {
+    @apply lg:col-span-3 md:col-span-2;
+  }
+  .reviews > .t3 {
+    @apply xl:col-span-4 lg:col-span-3 md:col-span-2;
+  }
+  .reviews > li > div:first-child {
+    @apply flex items-start text-shadow-md text-shadow-black/40 justify-between;
+  }
+  .reviews > li > div:first-child > div {
+    @apply flex flex-col flex-1;
+  }
+  .reviews > li > div:first-child a {
+    @apply text-shadow-md text-shadow-black/40 whitespace-nowrap;
+  }
+  .reviews > li > div:first-child a:first-child {
+    @apply font-bold text-xl;
+  }
+  .reviews > li > div:first-child a.release {
+    @apply whitespace-normal;
+  }
+  .reviews > li > div:last-child {
+    @apply flex-1 flex flex-col justify-center items-center;
+  }
+  .reviews p {
+    @apply text-gray-900 text-shadow-md text-shadow-white/10 text-justify text-pretty;
+  }
+  /* Pull-quote type steps: shorter quotes and better scores climb the ladder. */
+  .q0 {
+    @apply text-lg lg:text-xl;
+  }
+  .q1 {
+    @apply text-xl lg:text-2xl;
+  }
+  .q2 {
+    @apply text-2xl lg:text-3xl;
+  }
+  .q3 {
+    @apply text-3xl lg:text-4xl;
+  }
+  .q4 {
+    @apply text-4xl lg:text-5xl;
+  }
+  .q5 {
+    @apply text-5xl lg:text-6xl;
+  }
+  .q6 {
+    @apply text-6xl lg:text-7xl;
+  }
+  .q7 {
+    @apply text-7xl lg:text-8xl;
+  }
+  .q8 {
+    @apply text-8xl lg:text-9xl;
+  }
+  .q9 {
+    @apply text-9xl lg:text-[12rem];
+  }
+
+  .lazyBands a {
+    @apply shadow-lg shadow-black/40 flex-1 justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center;
+  }
+  /* Tiles with a profile picture are square; the rest are text pills. */
+  .lazyBands > div:first-child > a {
+    @apply flex rounded-[33%] aspect-square;
+  }
+  .lazyBands > div:last-child > a {
+    @apply rounded-[33px];
+  }
+}
+
+/* The concert/release link under a review's source is white, not link yellow. */
+.reviews > li > div:first-child a + a {
+  color: white !important;
 }

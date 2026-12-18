@@ -1,65 +1,44 @@
 "use server";
 
 import { Songkick } from "./songkick";
+import { fetchSongkick } from "./songkick-api";
 
-const fetchJson = async <T>(url: string | URL, init?: RequestInit) =>
-  fetch(url, init).then((res) => res.json() as Promise<T>);
-
-const fetchSongKick = async <T>(input: string | URL, init?: RequestInit) => {
-  const url = new URL(input, "https://api.songkick.com/api/3.0/");
-  url.searchParams.set("apikey", process.env.SONGKICK_APIKEY!);
-
-  return fetchJson<T>(url, init);
+/** Collects every page of a paginated event list (50 per page). */
+const getAllEvents = async (path: string) => {
+  const events: Songkick.Event[] = [];
+  for (let page = 1; ; page++) {
+    // oxlint-disable-next-line no-await-in-loop -- each page says if there is another
+    const { resultsPage } = await fetchSongkick<{ event: Songkick.Event[] }>(
+      page === 1 ? path : `${path}?page=${page}`,
+    );
+    const pageEvents = resultsPage.results.event ?? [];
+    events.push(...pageEvents);
+    if (!pageEvents.length || events.length >= (resultsPage.totalEntries ?? 0)) {
+      return events;
+    }
+  }
 };
 
 export const getPastEvents = async (artistId: number) =>
-  fetchSongKick<{
-    resultsPage: {
-      status: string;
-      results: { event: Songkick.Event[] };
-      perPage: number;
-      page: number;
-      totalEntries: number;
-    };
-  }>(`artists/${artistId}/gigography.json`).then(({ resultsPage }) =>
-    resultsPage.totalEntries ? resultsPage.results.event : [],
-  );
+  getAllEvents(`artists/${artistId}/gigography.json`);
 
 export const getUpcomingEvents = async (artistId: number) =>
-  fetchSongKick<{
-    resultsPage: {
-      status: string;
-      results: { event: Songkick.Event[] };
-      perPage: number;
-      page: number;
-      totalEntries: number;
-    };
-  }>(`artists/${artistId}/calendar.json`).then(({ resultsPage }) =>
-    resultsPage.totalEntries ? resultsPage.results.event : [],
-  );
+  getAllEvents(`artists/${artistId}/calendar.json`);
+
+export const getEvent = async (eventId: number) =>
+  fetchSongkick<{ event: Songkick.EventDetails }>(
+    `events/${eventId}.json`,
+  ).then(({ resultsPage }) => resultsPage.results.event);
 
 export const searchArtists = async (query: string) =>
-  fetchSongKick<{
-    resultsPage: {
-      status: string;
-      results: { artist: Songkick.Artist[] };
-      perPage: number;
-      page: number;
-      totalEntries: number;
-    };
-  }>(`search/artists.json?query=${encodeURIComponent(query)}`).then(
-    ({ resultsPage }) =>
-      resultsPage.totalEntries ? resultsPage.results.artist : [],
-  );
+  fetchSongkick<{ artist: Songkick.Artist[] }>(
+    `search/artists.json?query=${encodeURIComponent(query)}`,
+  ).then(({ resultsPage }) => resultsPage.results.artist ?? []);
+
 export const getArtistById = async (artistId: number) =>
-  fetchSongKick<{
-    resultsPage: {
-      status: string;
-      results: { artist: Songkick.Artist & { onTourUntil?: string } };
-    };
-  }>(`artists/${artistId}.json`).then(
-    ({ resultsPage }) => resultsPage.results.artist ?? null,
-  );
+  fetchSongkick<{ artist: Songkick.Artist & { onTourUntil?: string } }>(
+    `artists/${artistId}.json`,
+  ).then(({ resultsPage }) => resultsPage.results.artist ?? null);
 
 type BandMetaData = {
   knownToHaveAProfilePicture?: boolean;

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "oxlint",
     "ci": "bun run build && bunx npm-run-all --parallel ts lint",
-    "ts": "next typegen && bun check"
+    "ts": "next typegen && bun check",
+    "snapshot": "bun scripts/songkick-snapshot.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
