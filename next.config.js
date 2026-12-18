@@ -1,16 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
-  cacheComponents: true,
-  partialPrefetching: true,
-  typedRoutes: true,
   // Types are checked by `bun check` (see the `ts` script), not by `next build`.
   typescript: { ignoreBuildErrors: true },
   experimental: {
     agentUpgrade: "latest",
     typedEnv: true,
-    strictRouteTypes: true,
-    inlineCss: true,
     useLightningcss: true,
     turbopackPluginRuntimeStrategy: "workerThreads",
     turbopackRustReactCompiler: true,

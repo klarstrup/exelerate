@@ -1,5 +1,3 @@
-"use server";
-
 import { Songkick } from "./songkick";
 import { fetchSongkick } from "./songkick-api";
 

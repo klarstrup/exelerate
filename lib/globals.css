@@ -80,7 +80,7 @@ a.ftvLink:hover img {
   content: "";
 }
 
-/* Review score icons, see app/skull.tsx */
+/* Review score icons, see lib/skull.tsx */
 .skulls {
   margin-left: -2px;
   color: oklch(92.8% 0.006 264.531 / 50%);
