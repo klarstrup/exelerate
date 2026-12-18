@@ -56,8 +56,8 @@ export default async function Home() {
         aria-hidden
         style={{ position: "absolute" }}
       >
-        <symbol id="skull" viewBox="260 0 360 500">
-          <path fill="currentColor" stroke="none" d="
+        <defs>
+          <path id="skull" fill="currentColor" stroke="none" d="
 M 561.15 207
 L 543.1 244.15
 Q 540.2 250.85 543.75 257.15
@@ -88,7 +88,7 @@ Q 425.5 371.35 424 370.55
 M 458.4 309.55
 Q 445.3 301.6 450.4 287.05 490.05 271.2 534.05 275 535.9 287.7 530.25 300.2 524.5 312.65 492.95 317.45 470.9 318.75 458.4 309.55
 Z" />
-        </symbol>
+        </defs>
       </svg>
       <Image
         src={logoImg.src}
