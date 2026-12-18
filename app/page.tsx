@@ -26,7 +26,7 @@ export default async function Home() {
     .then((res) => res.json())
     .then((res) => res.resultsPage?.results?.event);
   const bandsWeHavePlayedWith = await getBandsWeHavePlayedWith();
-  const [nextShow, ticketLink] = nextShows?.[0].uri
+  const [nextShow, ticketLink] = nextShows?.[0]?.uri
     ? await Promise.all([
         fetch(
           `https://api.songkick.com/api/3.0/events/${nextShows[0].id}.json?apikey=${process.env.SONGKICK_APIKEY}`,
@@ -52,9 +52,10 @@ export default async function Home() {
       <SkullDefs />
       <Image
         src={logoImg.src}
-        alt="Exelelogo"
+        alt=""
         width={300}
         height={378}
+        preload
         style={{
           height: "35vh",
           filter: "blur(6px)",
@@ -64,9 +65,10 @@ export default async function Home() {
       />
       <Image
         src={logoImg.src}
-        alt="Exelelogo"
+        alt=""
         width={300}
         height={378}
+        preload
         style={{
           height: "35vh",
           marginTop: "-35.125vh",
@@ -77,9 +79,10 @@ export default async function Home() {
       />
       <Image
         src={logoImg.src}
-        alt="Exelelogo"
+        alt="Exelerate"
         width={300}
         height={378}
+        preload
         style={{
           height: "35vh",
           marginTop: "-35.125vh",
@@ -353,14 +356,10 @@ export default async function Home() {
                               ,{" "}
                               <time
                                 title={`${songkickConcert.start.date}  ${songkickConcert.start.time}`}
-                                dateTime={new Date(
-                                  songkickConcert.start.datetime ||
-                                    setHours(
-                                      new Date(songkickConcert.start.date),
-                                      16,
-                                    ) ||
-                                    "",
-                                ).toString()}
+                                dateTime={
+                                  songkickConcert.start.datetime ??
+                                  String(songkickConcert.start.date)
+                                }
                               >
                                 {new Date(
                                   songkickConcert.start.datetime ||
@@ -369,7 +368,9 @@ export default async function Home() {
                                       16,
                                     ) ||
                                     "",
-                                ).toLocaleDateString("da-DK")}
+                                ).toLocaleDateString("da-DK", {
+                                  timeZone: "Europe/Copenhagen",
+                                })}
                               </time>
                             </>
                           ) : (

@@ -14,6 +14,15 @@ const bebasNeue = Bebas_Neue({
 export const metadata: Metadata = {
   title: { default: "Exelerate", template: "%s | Exelerate" },
   description: "Danish Power Thrash Metal quartet from Copenhagen",
+  metadataBase: new URL("https://exelerate.dk"),
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Exelerate",
+    title: "Exelerate",
+    description: "Danish Power Thrash Metal quartet from Copenhagen",
+    url: "/",
+  },
 };
 
 const backgrounds = [
