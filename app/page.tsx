@@ -249,8 +249,8 @@ export default async function Home() {
       <ul className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
         {await Promise.all(
           Array.from(testimonials)
-            .sort((a, b) => compareDesc(a.date, b.date))
-            .sort((a, b) =>
+            .toSorted((a, b) => compareDesc(a.date, b.date))
+            .toSorted((a, b) =>
               a.score && a.scoreMax && b.score && b.scoreMax
                 ? b.score / b.scoreMax - a.score / a.scoreMax
                 : b.score && b.scoreMax
@@ -259,7 +259,7 @@ export default async function Home() {
                     ? -1
                     : 0,
             )
-            .sort((a, b) => {
+            .toSorted((a, b) => {
               const aDate = a.release?.releaseDate ?? a.showTime;
               const bDate = b.release?.releaseDate ?? b.showTime;
 
@@ -392,14 +392,16 @@ export default async function Home() {
                     </div>
 
                     {testimonial.score
-                      ? new Array(
-                          testimonial.scoreMax === 100
-                            ? testimonial.scoreMax / 10
-                            : testimonial.scoreMax,
-                        )
-                          .fill(0)
-                          .map((_, i) => (
+                      ? Array.from(
+                          {
+                            length:
+                              testimonial.scoreMax === 100
+                                ? testimonial.scoreMax / 10
+                                : testimonial.scoreMax,
+                          },
+                          (_, i) => (
                             <svg
+                              // oxlint-disable-next-line react/no-array-index-key -- static row of stars
                               key={i}
                               xmlns="http://www.w3.org/2000/svg"
                               version="1.1"
@@ -574,7 +576,7 @@ Z"
                 band.knownToHaveAProfilePicture
               ),
           )
-          .sort((a, b) => a.displayName.localeCompare(b.displayName))
+          .toSorted((a, b) => a.displayName.localeCompare(b.displayName))
           .map((band) => (
             <a
               key={band.id}

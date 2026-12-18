@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - run: bun install --frozen-lockfile
+
+      # Builds, then type-checks and lints in parallel (see "ci" in package.json).
+      # next build skips type checking because of typescript.ignoreBuildErrors.
+      - run: bun run ci
+        env:
+          # The build pre-renders / with Songkick data.
+          SONGKICK_APIKEY: ${{ secrets.SONGKICK_APIKEY }}

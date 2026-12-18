@@ -209,16 +209,16 @@ export async function getBandsWeHavePlayedWith() {
   }
 
   return Array.from(bandsWeHavePlayedWith.values())
-    .sort((a, b) => a.displayName.localeCompare(b.displayName))
-    .sort((a, b) => b.mostRecentlyAt.getTime() - a.mostRecentlyAt.getTime())
-    .sort((a, b) => b.playedWithCount - a.playedWithCount)
-    .sort((a, b) => {
+    .toSorted((a, b) => a.displayName.localeCompare(b.displayName))
+    .toSorted((a, b) => b.mostRecentlyAt.getTime() - a.mostRecentlyAt.getTime())
+    .toSorted((a, b) => b.playedWithCount - a.playedWithCount)
+    .toSorted((a, b) => {
       if (b.soonestAt < now && a.soonestAt < now) return 0;
       if (b.soonestAt < now) return -1;
       if (a.soonestAt < now) return 1;
       return a.soonestAt.getTime() - b.soonestAt.getTime();
     })
-    .sort((a, b) => {
+    .toSorted((a, b) => {
       const aHasProfilePicture =
         "knownToHaveAProfilePicture" in a && a.knownToHaveAProfilePicture;
       const bHasProfilePicture =

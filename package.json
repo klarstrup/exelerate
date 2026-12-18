@@ -6,9 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "ci": "bun run build && bunx npm-run-all --parallel ts",
-    "ts": "bun check"
+    "lint": "oxlint",
+    "ci": "bun run build && bunx npm-run-all --parallel ts lint",
+    "ts": "next typegen && bun check"
   },
   "dependencies": {
     "@lionralfs/discogs-client": "^4.1.4",
@@ -19,9 +19,7 @@
     "@vercel/analytics": "^2.0.1",
     "autoprefixer": "10.7.0",
     "date-fns": "^4.4.0",
-    "eslint": "10.15.0",
-    "eslint-config-next": "16.4.6",
-    "next": "16.4.6",
+    "next": "16.5.3",
     "postcss": "8.5.34",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -31,7 +29,6 @@
     "typescript": "6"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
-    "@eslint/js": "^10.0.1"
+    "oxlint": "^1.98.0"
   }
 }
