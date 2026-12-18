@@ -95,7 +95,7 @@ export default async function Home() {
         href="https://fromthevaults.dk/"
         target="_blank"
         title="From The Vaults"
-        className="ftvLink fixed top-[3vh] right-[6vw]"
+        className="ftvLink fixed top-[3vh] right-[6vw] z-1"
       >
         <Image
           src={FTVLogo}
@@ -171,7 +171,11 @@ export default async function Home() {
                     .filter((p) => p.displayName !== "Exelerate")
                     .map((p, i, arr) => (
                       <Fragment key={p.artist.id}>
-                        {i === 0 ? null : i === arr.length - 1 ? <> and </> : <>, </>}
+                        {i === 0 ? null : i === arr.length - 1 ? (
+                          <> and </>
+                        ) : (
+                          <>, </>
+                        )}
                         <a target="_blank" href={p.artist.uri}>
                           <em>{p.displayName.replace(" (DK)", "")}</em>
                         </a>
@@ -252,7 +256,7 @@ export default async function Home() {
           </a>
         </div>
       </div>
-      <ul className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
+      <ul className="relative z-2 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
         {await Promise.all(
           Array.from(testimonials)
             .toSorted((a, b) => compareDesc(a.date, b.date))
@@ -470,50 +474,52 @@ export default async function Home() {
           FRIENDS, FAMILY &amp; PLAYMATES:
         </div>
       </div>
-      <div className="grid gap-4 max-w-400 mx-auto my-[4vh] text-shadow-lg justify-center items-center place-content-center content-center text-shadow-black/40 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-        {bandsWeHavePlayedWith
-          .filter(
-            (band) =>
-              "knownToHaveAProfilePicture" in band &&
-              band.knownToHaveAProfilePicture,
-          )
-          .map((band) => (
-            <a
-              key={band.id}
-              href={band.uri}
-              target="_blank"
-              className="bandCard shadow-lg shadow-black/40 flex flex-1 rounded-[33%] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none aspect-square text-center"
-              style={{
-                backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
-              }}
-            >
-              {band.displayName.replace(" (DK)", "")}
-            </a>
-          ))}
-      </div>
-      <div className="grid gap-4 max-w-400 mx-auto my-[4vh] text-shadow-lg justify-center items-center place-content-center content-center text-shadow-black/40 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-        {bandsWeHavePlayedWith
-          .filter(
-            (band) =>
-              !(
+      <div className="lazyBands">
+        <div className="grid gap-4 max-w-400 mx-auto my-[4vh] text-shadow-lg justify-center items-center place-content-center content-center text-shadow-black/40 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+          {bandsWeHavePlayedWith
+            .filter(
+              (band) =>
                 "knownToHaveAProfilePicture" in band &&
-                band.knownToHaveAProfilePicture
-              ),
-          )
-          .toSorted((a, b) => a.displayName.localeCompare(b.displayName))
-          .map((band) => (
-            <a
-              key={band.id}
-              href={band.uri}
-              target="_blank"
-              className="bandCard shadow-lg shadow-black/40 lex flex-1 rounded-[33px] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center"
-              style={{
-                backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
-              }}
-            >
-              {band.displayName.replace(" (DK)", "")}
-            </a>
-          ))}
+                band.knownToHaveAProfilePicture,
+            )
+            .map((band) => (
+              <a
+                key={band.id}
+                href={band.uri}
+                target="_blank"
+                className="bandCard shadow-lg shadow-black/40 flex flex-1 rounded-[33%] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none aspect-square text-center"
+                style={{
+                  backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
+                }}
+              >
+                {band.displayName.replace(" (DK)", "")}
+              </a>
+            ))}
+        </div>
+        <div className="grid gap-4 max-w-400 mx-auto my-[4vh] text-shadow-lg justify-center items-center place-content-center content-center text-shadow-black/40 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+          {bandsWeHavePlayedWith
+            .filter(
+              (band) =>
+                !(
+                  "knownToHaveAProfilePicture" in band &&
+                  band.knownToHaveAProfilePicture
+                ),
+            )
+            .toSorted((a, b) => a.displayName.localeCompare(b.displayName))
+            .map((band) => (
+              <a
+                key={band.id}
+                href={band.uri}
+                target="_blank"
+                className="bandCard shadow-lg shadow-black/40 lex flex-1 rounded-[33px] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center"
+                style={{
+                  backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
+                }}
+              >
+                {band.displayName.replace(" (DK)", "")}
+              </a>
+            ))}
+        </div>
       </div>
     </>
   );

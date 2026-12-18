@@ -111,3 +111,17 @@ a.bandCard:active {
     0 0 2rem black;
   width: 100%;
 }
+
+/* Band tiles sit at the bottom of the page: skip rendering them (and fetching
+   their 75 background images) until they are scrolled near. The negative
+   margins undo the margin collapse and edge clipping that containment adds.
+   Containment also makes this a stacking context, so the fixed label logo gets
+   z-1 (and the review list z-2) to keep floating over the tiles as before. */
+@supports (content-visibility: auto) {
+  .lazyBands {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1200px;
+    margin: -4vh -16px 0;
+    padding: 0 16px;
+  }
+}
