@@ -1,30 +1,6 @@
-import { Analytics } from "@vercel/analytics/next";
-import { Metadata } from "next";
-import { Bebas_Neue } from "next/font/google";
-import "./globals.css";
-import impendingDoomBgImg from "./impending_doom_bg_cut_720_ffmpeg_24.jpg";
-import madnessBgImg from "./the_madness_bg_cut.jpg";
-
-const bebasNeue = Bebas_Neue({
-  weight: "400",
-  subsets: ["latin"],
-  preload: true,
-});
-
-export const metadata: Metadata = {
-  title: { default: "Exelerate", template: "%s | Exelerate" },
-  description: "Danish Power Thrash Metal quartet from Copenhagen",
-  metadataBase: new URL("https://exelerate.dk"),
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: "Exelerate",
-    title: "Exelerate",
-    description: "Danish Power Thrash Metal quartet from Copenhagen",
-    url: "/",
-  },
-  twitter: { card: "summary_large_image" },
-};
+import { Head, Html, Main, NextScript } from "next/document";
+import impendingDoomBgImg from "../lib/impending_doom_bg_cut_720_ffmpeg_24.jpg";
+import madnessBgImg from "../lib/the_madness_bg_cut.jpg";
 
 const backgrounds = [
   {
@@ -52,30 +28,20 @@ function shuffleArray(array: unknown[]) {
 }
 shuffleArray(backgrounds);
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function Document() {
   const [background] = backgrounds;
 
   return (
-    <html
+    <Html
       lang="en"
       itemScope
       itemType="http://schema.org/Organization"
       style={{ minHeight: "100vh" }}
     >
-      <head>
+      <Head>
         <meta itemProp="name" content="Exelerate" />
-        <meta name="author" content="Io Klarstrup" />
-        <meta name="author" content="Stefan Jensen" />
-        <meta name="author" content="Stig Eilsøe-Madsen" />
-        <meta name="author" content="Mads Nikolai Sørensen" />
-        <meta name="author" content="Exelerate" />
-      </head>
+      </Head>
       <body
-        className={bebasNeue.className}
         style={{
           margin: 0,
           padding: "16px",
@@ -85,7 +51,6 @@ export default function RootLayout({
           backgroundPosition: "center center",
           backgroundRepeat: "no-repeat",
           backgroundAttachment: "fixed",
-          //          animation: "blurIn 666ms forwards ease-out",
         }}
       >
         <video
@@ -110,7 +75,7 @@ export default function RootLayout({
           />
           <source src={background.bgVidSrc} type="video/mp4" />
         </video>
-        {children}
+        <Main />
         <div hidden>
           <div itemProp="brand">Power Thrash Metal</div>
           <div itemProp="member" itemScope itemType="http://schema.org/Person">
@@ -131,8 +96,10 @@ export default function RootLayout({
             <span itemProp="jobTitle">Drummer</span>
           </div>
         </div>
-        <Analytics />
+        {/* Vercel Web Analytics, loaded directly since the page ships no React runtime. */}
+        <script defer src="/_vercel/insights/script.js" />
+        <NextScript />
       </body>
-    </html>
+    </Html>
   );
 }
