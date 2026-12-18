@@ -12,22 +12,24 @@ type ResultsPage<Results> = {
 
 /**
  * Every successful response of this process, keyed by request path. The
- * snapshot script (`bun run snapshot`) writes it to songkick-snapshot.json.
+ * snapshot script (`bun run snapshot`, also run by the build) writes it to
+ * songkick-snapshot.json.
  */
 export const responses = new Map<string, unknown>();
 
+/** How many requests have been answered from the snapshot instead of Songkick. */
+export let snapshotFallbacks = 0;
+
 const savedResponses: Record<string, unknown> = snapshot;
-const isBuild = process.env.NEXT_PHASE === "phase-production-build";
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Fetches a Songkick API path such as `events/123.json`.
  *
- * When Songkick is down, slow, or rejects the key:
- * - during `next build`, the response saved in songkick-snapshot.json is used
- *   (minus shows that have since passed), so a deploy still goes through;
- * - when the live page regenerates, this throws, and Next.js keeps serving the
- *   last good page, which is fresher than the snapshot.
+ * When Songkick is down, slow, or rejects the key, the response saved in
+ * songkick-snapshot.json is used instead (minus shows that have since passed),
+ * so the page still renders. The build refreshes the snapshot, so it is as
+ * fresh as the last deploy. A path that is not in the snapshot throws.
  *
  * A 404 is an answer, not an outage: it resolves with empty results.
  */
@@ -57,21 +59,19 @@ export async function fetchSongkick<Results>(
   }
 
   const saved = savedResponses[path] as ResultsPage<Results> | undefined;
-  if (isBuild && saved) {
-    console.warn(`Songkick ${path}: ${failure}. Using the saved snapshot.`);
-    const events = (saved.resultsPage.results as { event?: unknown }).event;
-    if (path.includes("/calendar.json") && Array.isArray(events)) {
-      const upcoming = events.filter(
-        (event: { start: { date: string } }) => event.start.date >= today(),
-      );
-      return {
-        resultsPage: { ...saved.resultsPage, results: { event: upcoming } as Results },
-      };
-    }
-    return saved;
+  if (!saved) {
+    throw new Error(`Songkick ${path}: ${failure} (and not in the snapshot)`);
   }
-  throw new Error(
-    `Songkick ${path}: ${failure}` +
-      (isBuild ? " (not in songkick-snapshot.json; run `bun run snapshot`)" : ""),
-  );
+  snapshotFallbacks++;
+  console.warn(`Songkick ${path}: ${failure}. Using the saved snapshot.`);
+  const events = (saved.resultsPage.results as { event?: unknown }).event;
+  if (path.includes("/calendar.json") && Array.isArray(events)) {
+    const upcoming = events.filter(
+      (event: { start: { date: string } }) => event.start.date >= today(),
+    );
+    return {
+      resultsPage: { ...saved.resultsPage, results: { event: upcoming } as Results },
+    };
+  }
+  return saved;
 }

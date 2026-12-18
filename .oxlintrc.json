@@ -5,7 +5,6 @@
     "unicorn",
     "oxc",
     "react",
-    "nextjs",
     "jsx-a11y",
     "import",
     "promise"
@@ -20,12 +19,20 @@
     "node": true,
     "es2024": true
   },
-  "settings": {
-    "next": { "rootDir": "." }
-  },
   "rules": {
     "react/react-in-jsx-scope": "off",
-    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": [
+          "**/*.css"
+        ]
+      }
+    ]
   },
-  "ignorePatterns": [".next", "node_modules", "public", "next-env.d.ts"]
+  "ignorePatterns": [
+    ".vercel",
+    "node_modules",
+    "public"
+  ]
 }

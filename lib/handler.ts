@@ -1,0 +1,30 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { renderPage } from "./render";
+
+// How long Vercel's CDN serves a rendered page before asking for a new one.
+// After that it keeps serving the old page while a fresh one renders.
+const FRESH_SECONDS = 12_000; // 200 minutes
+const RETRY_SECONDS = 600; // when Songkick was unreachable, try again sooner
+
+/** The Vercel Function behind "/". The build bundles it into .vercel/output. */
+export default async function handler(
+  _request: IncomingMessage,
+  response: ServerResponse,
+) {
+  try {
+    const { html, stale } = await renderPage();
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "text/html; charset=utf-8");
+    response.setHeader(
+      "Cache-Control",
+      `public, max-age=0, s-maxage=${stale ? RETRY_SECONDS : FRESH_SECONDS}, stale-while-revalidate=604800`,
+    );
+    response.end(html);
+  } catch (error) {
+    console.error(error);
+    response.statusCode = 500;
+    response.setHeader("Content-Type", "text/plain; charset=utf-8");
+    response.setHeader("Cache-Control", "no-store");
+    response.end("Exelerate is having a moment. Try again shortly.");
+  }
+}

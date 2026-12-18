@@ -4,27 +4,20 @@ import {
   isToday,
   setHours,
 } from "date-fns";
-import type { InferGetStaticPropsType, PageConfig } from "next";
-import Head from "next/head";
-import Image from "next/image";
 import { Fragment } from "react";
-import { twMerge } from "tailwind-merge";
 import {
   getBandsWeHavePlayedWith,
   getEvent,
   getUpcomingEvents,
-} from "../lib/actions";
-import FTVLogo from "../lib/ftv-logo.png";
-import logoImg from "../lib/logo.png";
-import { testimonials } from "../lib/reviews";
-import { ScoreSkulls, SkullDefs } from "../lib/skull";
+} from "./actions";
+import assets from "./assets.generated.json";
+import { testimonials } from "./reviews";
+import { ScoreSkulls, SkullDefs } from "./skull";
 
-// No client-side JavaScript: the page is plain HTML, so there is nothing to hydrate.
-export const config: PageConfig = { unstable_runtimeJS: false };
-
-export async function getStaticProps() {
+/** Everything the page needs from Songkick. */
+export async function loadPageData() {
   const nextShows = await getUpcomingEvents(6777179);
-  const bands = await getBandsWeHavePlayedWith();
+  const bandsWeHavePlayedWith = await getBandsWeHavePlayedWith();
   const [nextShow, ticketLink] = nextShows[0]?.uri
     ? await Promise.all([
         getEvent(nextShows[0].id),
@@ -37,39 +30,26 @@ export async function getStaticProps() {
       ])
     : [];
   const concertIds = testimonials.flatMap((t) => t.songkickId ?? []);
-  const concerts = Object.fromEntries(
+  const concerts = new Map(
     await Promise.all(
-      concertIds.map(async (id) => [id, (await getEvent(id)) ?? null] as const),
+      concertIds.map(async (id) => [id, await getEvent(id)] as const),
     ),
   );
 
-  return {
-    props: {
-      nextShows,
-      nextShow: nextShow ?? null,
-      ticketLink: ticketLink ?? null,
-      concerts,
-      bandsWeHavePlayedWith: bands.map((band) => ({
-        id: band.id,
-        uri: band.uri,
-        displayName: band.displayName,
-        knownToHaveAProfilePicture:
-          "knownToHaveAProfilePicture" in band &&
-          Boolean(band.knownToHaveAProfilePicture),
-      })),
-    },
-    // Songkick data: regenerate every 200 minutes.
-    revalidate: 12000,
-  };
+  return { nextShows, nextShow, ticketLink, concerts, bandsWeHavePlayedWith };
 }
 
-export default function Home({
+const { logo, ftvLogo } = assets;
+// The three stacked logos are 35vh tall; this is the matching width.
+const logoWidth = `${0.35 * (logo.width / logo.height) * 100}vh`;
+
+export function Home({
   nextShows,
   nextShow,
   ticketLink,
   concerts,
   bandsWeHavePlayedWith,
-}: InferGetStaticPropsType<typeof getStaticProps>) {
+}: Awaited<ReturnType<typeof loadPageData>>) {
   // Structured data for search engines: the band, the new album and upcoming shows.
   const bandRef = {
     "@type": "MusicGroup",
@@ -131,36 +111,6 @@ export default function Home({
 
   return (
     <>
-      <Head>
-        <title>Exelerate</title>
-        <meta name="description" content="Danish Power Thrash Metal quartet from Copenhagen" />
-        {[
-          "Io Klarstrup",
-          "Stefan Jensen",
-          "Stig Eilsøe-Madsen",
-          "Mads Nikolai Sørensen",
-          "Exelerate",
-        ].map((author) => (
-          <meta key={author} name="author" content={author} />
-        ))}
-        <link rel="canonical" href="https://exelerate.dk" />
-        <link rel="icon" href="/icon.png" sizes="512x512" type="image/png" />
-        <meta property="og:title" content="Exelerate" />
-        <meta property="og:description" content="Danish Power Thrash Metal quartet from Copenhagen" />
-        <meta property="og:url" content="https://exelerate.dk" />
-        <meta property="og:site_name" content="Exelerate" />
-        <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://exelerate.dk/opengraph-image.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Exelerate" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Exelerate" />
-        <meta name="twitter:description" content="Danish Power Thrash Metal quartet from Copenhagen" />
-        <meta name="twitter:image" content="https://exelerate.dk/opengraph-image.jpg" />
-        <meta name="twitter:image:alt" content="Exelerate" />
-      </Head>
       <script
         type="application/ld+json"
         // oxlint-disable-next-line react/no-danger -- JSON-LD; "<" is escaped below
@@ -169,43 +119,46 @@ export default function Home({
         }}
       />
       <SkullDefs />
-      <Image
-        src={logoImg.src}
+      <img
+        src={logo.src}
+        srcSet={logo.srcSet}
         alt=""
         width={300}
         height={378}
-        preload
+        decoding="async"
         style={{
           height: "35vh",
           filter: "blur(6px)",
-          width: `${0.35 * (logoImg.width / logoImg.height) * 100}vh`,
+          width: logoWidth,
         }}
         className="mx-auto block"
       />
-      <Image
-        src={logoImg.src}
+      <img
+        src={logo.src}
+        srcSet={logo.srcSet}
         alt=""
         width={300}
         height={378}
-        preload
+        decoding="async"
         style={{
           height: "35vh",
           marginTop: "-35.125vh",
           filter: "blur(3px)",
-          width: `${0.35 * (logoImg.width / logoImg.height) * 100}vh`,
+          width: logoWidth,
         }}
         className="mx-auto block"
       />
-      <Image
-        src={logoImg.src}
+      <img
+        src={logo.src}
+        srcSet={logo.srcSet}
         alt="Exelerate"
         width={300}
         height={378}
-        preload
+        decoding="async"
         style={{
           height: "35vh",
           marginTop: "-35.125vh",
-          width: `${0.35 * (logoImg.width / logoImg.height) * 100}vh`,
+          width: logoWidth,
           filter: "invert(1)",
         }}
         className="mx-auto block"
@@ -216,11 +169,14 @@ export default function Home({
         title="From The Vaults"
         className="ftvLink fixed top-[3vh] right-[6vw] z-1"
       >
-        <Image
-          src={FTVLogo}
+        <img
+          src={ftvLogo.src}
+          srcSet={ftvLogo.srcSet}
           width={75}
           height={85}
           alt="From The Vaults"
+          loading="lazy"
+          decoding="async"
           className="h-auto w-auto max-w-[7.5vh]"
         />
       </a>
@@ -335,11 +291,7 @@ export default function Home({
           </center>
         ) : null}
         <div
-          className={twMerge(
-            "max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0",
-            "self-stretch flex flex-row  justify-around flex-wrap",
-            "my-[4vh]",
-          )}
+          className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 self-stretch flex flex-row justify-around flex-wrap my-[4vh]"
         >
           <a
             href="https://www.facebook.com/Exelerateband"
@@ -401,7 +353,7 @@ export default function Home({
             })
             .map((testimonial) => {
               const songkickConcert = testimonial.songkickId
-                ? concerts[testimonial.songkickId]
+                ? concerts.get(testimonial.songkickId)
                 : undefined;
 
               // 0-3: how much the score earns the card in width and type size.
