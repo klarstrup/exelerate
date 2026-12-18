@@ -1,15 +1,15 @@
-// Saves the Songkick responses the site needs to app/songkick-snapshot.json, so
-// a build can still succeed while Songkick is unreachable. Run it with
-// `bun run snapshot` (it reads SONGKICK_APIKEY from .env.local) and commit the
-// result, e.g. after adding a review with a songkickId or after playing a show.
+// Saves the Songkick responses the site needs to lib/songkick-snapshot.json, the
+// fallback used when Songkick is unreachable. The build runs it on every deploy;
+// run it yourself with `bun run snapshot` (it reads SONGKICK_APIKEY from
+// .env.local) and commit the result to update the copy in the repo.
 import { writeFile } from "node:fs/promises";
 import {
   getBandsWeHavePlayedWith,
   getEvent,
   getUpcomingEvents,
-} from "../app/actions";
-import { testimonials } from "../app/reviews";
-import { responses } from "../app/songkick-api";
+} from "../lib/actions";
+import { testimonials } from "../lib/reviews";
+import { responses, snapshotFallbacks } from "../lib/songkick-api";
 
 const upcoming = await getUpcomingEvents(6777179);
 await getBandsWeHavePlayedWith();
@@ -18,11 +18,16 @@ await Promise.all(
   testimonials.map(({ songkickId }) => songkickId && getEvent(songkickId)),
 );
 
+if (snapshotFallbacks > 0) {
+  console.error("Songkick was unreachable; the snapshot was not updated.");
+  process.exit(1);
+}
+
 const sorted = Object.fromEntries(
   [...responses].toSorted(([a], [b]) => a.localeCompare(b)),
 );
 await writeFile(
-  new URL("../app/songkick-snapshot.json", import.meta.url),
+  new URL("../lib/songkick-snapshot.json", import.meta.url),
   JSON.stringify(sorted) + "\n",
 );
 console.log(`Saved ${responses.size} Songkick responses.`);

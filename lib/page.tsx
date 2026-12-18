@@ -4,25 +4,18 @@ import {
   isToday,
   setHours,
 } from "date-fns";
-import { cacheLife } from "next/cache";
-import Image from "next/image";
 import { Fragment } from "react";
-import { twMerge } from "tailwind-merge";
 import {
   getBandsWeHavePlayedWith,
   getEvent,
   getUpcomingEvents,
 } from "./actions";
-import FTVLogo from "./ftv-logo.png";
-import logoImg from "./logo.png";
+import assets from "./assets.generated.json";
 import { testimonials } from "./reviews";
 import { ScoreSkulls, SkullDefs } from "./skull";
 
-export default async function Home() {
-  "use cache";
-  // Songkick data: regenerate every 200 minutes, like the old per-fetch revalidate.
-  cacheLife({ revalidate: 12000 });
-
+/** Everything the page needs from Songkick. */
+export async function loadPageData() {
   const nextShows = await getUpcomingEvents(6777179);
   const bandsWeHavePlayedWith = await getBandsWeHavePlayedWith();
   const [nextShow, ticketLink] = nextShows[0]?.uri
@@ -36,7 +29,27 @@ export default async function Home() {
           }),
       ])
     : [];
+  const concertIds = testimonials.flatMap((t) => t.songkickId ?? []);
+  const concerts = new Map(
+    await Promise.all(
+      concertIds.map(async (id) => [id, await getEvent(id)] as const),
+    ),
+  );
 
+  return { nextShows, nextShow, ticketLink, concerts, bandsWeHavePlayedWith };
+}
+
+const { logo, ftvLogo } = assets;
+// The three stacked logos are 35vh tall; this is the matching width.
+const logoWidth = `${0.35 * (logo.width / logo.height) * 100}vh`;
+
+export function Home({
+  nextShows,
+  nextShow,
+  ticketLink,
+  concerts,
+  bandsWeHavePlayedWith,
+}: Awaited<ReturnType<typeof loadPageData>>) {
   // Structured data for search engines: the band, the new album and upcoming shows.
   const bandRef = {
     "@type": "MusicGroup",
@@ -106,43 +119,46 @@ export default async function Home() {
         }}
       />
       <SkullDefs />
-      <Image
-        src={logoImg.src}
+      <img
+        src={logo.src}
+        srcSet={logo.srcSet}
         alt=""
         width={300}
         height={378}
-        preload
+        decoding="async"
         style={{
           height: "35vh",
           filter: "blur(6px)",
-          width: `${0.35 * (logoImg.width / logoImg.height) * 100}vh`,
+          width: logoWidth,
         }}
         className="mx-auto block"
       />
-      <Image
-        src={logoImg.src}
+      <img
+        src={logo.src}
+        srcSet={logo.srcSet}
         alt=""
         width={300}
         height={378}
-        preload
+        decoding="async"
         style={{
           height: "35vh",
           marginTop: "-35.125vh",
           filter: "blur(3px)",
-          width: `${0.35 * (logoImg.width / logoImg.height) * 100}vh`,
+          width: logoWidth,
         }}
         className="mx-auto block"
       />
-      <Image
-        src={logoImg.src}
+      <img
+        src={logo.src}
+        srcSet={logo.srcSet}
         alt="Exelerate"
         width={300}
         height={378}
-        preload
+        decoding="async"
         style={{
           height: "35vh",
           marginTop: "-35.125vh",
-          width: `${0.35 * (logoImg.width / logoImg.height) * 100}vh`,
+          width: logoWidth,
           filter: "invert(1)",
         }}
         className="mx-auto block"
@@ -153,11 +169,14 @@ export default async function Home() {
         title="From The Vaults"
         className="ftvLink fixed top-[3vh] right-[6vw] z-1"
       >
-        <Image
-          src={FTVLogo}
+        <img
+          src={ftvLogo.src}
+          srcSet={ftvLogo.srcSet}
           width={75}
           height={85}
           alt="From The Vaults"
+          loading="lazy"
+          decoding="async"
           className="h-auto w-auto max-w-[7.5vh]"
         />
       </a>
@@ -272,11 +291,7 @@ export default async function Home() {
           </center>
         ) : null}
         <div
-          className={twMerge(
-            "max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0",
-            "self-stretch flex flex-row  justify-around flex-wrap",
-            "my-[4vh]",
-          )}
+          className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 self-stretch flex flex-row justify-around flex-wrap my-[4vh]"
         >
           <a
             href="https://www.facebook.com/Exelerateband"
@@ -313,8 +328,7 @@ export default async function Home() {
         </div>
       </div>
       <ul className="reviews relative z-2 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
-        {await Promise.all(
-          Array.from(testimonials)
+        {Array.from(testimonials)
             .toSorted((a, b) => compareDesc(a.date, b.date))
             .toSorted((a, b) =>
               a.score && a.scoreMax && b.score && b.scoreMax
@@ -337,9 +351,9 @@ export default async function Home() {
                     ? -1
                     : 0;
             })
-            .map(async (testimonial) => {
+            .map((testimonial) => {
               const songkickConcert = testimonial.songkickId
-                ? await getEvent(testimonial.songkickId)
+                ? concerts.get(testimonial.songkickId)
                 : undefined;
 
               // 0-3: how much the score earns the card in width and type size.
@@ -443,8 +457,7 @@ export default async function Home() {
                   </div>
                 </li>
               );
-            }),
-        )}
+            })}
       </ul>
       <div
         className="text-center text-5xl lg:text-8xl my-[4vh] text-shadow-lg text-shadow-black/40"

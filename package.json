@@ -3,12 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "bun scripts/build.ts",
+    "start": "bun scripts/serve.ts",
     "lint": "oxlint",
+    "ts": "bun check",
     "ci": "bun run build && bunx npm-run-all --parallel ts lint",
-    "ts": "next typegen && bun check",
     "snapshot": "bun scripts/songkick-snapshot.ts"
   },
   "dependencies": {
@@ -16,18 +15,16 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vercel/analytics": "^2.0.1",
     "date-fns": "^4.4.0",
-    "next": "16.5.3",
     "postcss": "8.5.34",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.5",
-    "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.5",
     "typescript": "6"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.5",
     "oxlint": "^1.98.0"
   }
 }
