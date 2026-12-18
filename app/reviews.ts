@@ -23,37 +23,37 @@ const elysiumSingle = {
   type: "single",
   metalArchivesAlbumId: 589033,
   title: "Elysium",
-  releaseDate: new Date(2016, 5, 22),
+  releaseDate: new Date("2016-06-22"),
 } as const;
 const godOfManSingle = {
   type: "single",
   metalArchivesAlbumId: 1099277,
   title: "God of Man",
-  releaseDate: new Date(2022, 10, 25),
+  releaseDate: new Date("2022-11-25"),
 } as const;
 const theMadnessSingle = {
   type: "single",
   metalArchivesAlbumId: 1344323,
   title: "The Madness",
-  releaseDate: new Date(2025, 5, 5),
+  releaseDate: new Date("2025-06-05"),
 } as const;
 const e0EP = {
   type: "album",
   metalArchivesAlbumId: 472825,
   title: "E0",
-  releaseDate: new Date(2014, 10, 20),
+  releaseDate: new Date("2014-11-20"),
 } as const;
 const hellForTheHelpLessAlbum = {
   type: "album",
   metalArchivesAlbumId: 1348855,
   title: "Hell for the Helpless",
-  releaseDate: new Date(2025, 8, 12),
+  releaseDate: new Date("2025-09-12"),
 } as const;
 const exelerateAlbum = {
   type: "album",
   metalArchivesAlbumId: 1104270,
   title: "Exelerate",
-  releaseDate: new Date(2023, 2, 3),
+  releaseDate: new Date("2023-03-03"),
 } as const;
 
 type Release = [
@@ -98,7 +98,7 @@ export const testimonials = [
       "https://web.archive.org/web/20240416012832/https://metaladay.dk/anmeldelse/exelerate-og-downfall-paa-rust/",
     songkickId: 33695399,
     date: new Date("2018-06-18"),
-    showTime: new Date("2018-15"),
+    showTime: new Date("2018-06-15"),
     source: "Metal A Day",
     pullQuote:
       "et brølende lydbillede, der vekslede mellem elegante passager, kraftfulde vokallinjer og rivende riffs i et rasende tempo",
@@ -108,7 +108,7 @@ export const testimonials = [
   {
     type: "release",
     release: exelerateAlbum,
-    date: new Date("2023-02-1"),
+    date: new Date("2023-02-01"),
     source: "Soundcheck",
     pullQuote:
       "Το “Exelerate” είναι ένα αρκετά καλό ντεμπούτο, γεμάτο πάθος και ενέργεια",
@@ -527,7 +527,7 @@ export const testimonials = [
   {
     type: "release",
     release: hellForTheHelpLessAlbum,
-    date: new Date("2025-09-08 09:00"),
+    date: new Date("2025-09-08T09:00+02:00"),
     url: "https://www.facebook.com/RancorMetalzine/posts/pfbid022ym4s1qzXX2juwBpsTa82kv4o7rrLa7NoTuxkDFtynVSKSzAZpbA8dRw2waErtsel",
     archiveUrl:
       "https://web.archive.org/web/20250924154615/https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2FRancorMetalzine%2Fposts%2F783320454444665",
@@ -537,7 +537,7 @@ export const testimonials = [
   {
     type: "release",
     release: hellForTheHelpLessAlbum,
-    date: new Date("2025-09-08 17:42"),
+    date: new Date("2025-09-08T17:42+02:00"),
     url: "http://www.metalnews.fr/chroniques/hell-for-the-helpless",
     archiveUrl:
       "https://web.archive.org/web/20250915141355/http://www.metalnews.fr/chroniques/hell-for-the-helpless",
@@ -575,7 +575,7 @@ export const testimonials = [
   {
     type: "release",
     release: hellForTheHelpLessAlbum,
-    date: new Date("2025-09-12 11:00"),
+    date: new Date("2025-09-12T11:00+02:00"),
     url: "https://metalfactory.ch/music-reviews/aktuell/lp-cd-reviews/review/exelerate-hell-for-the-helpless",
     archiveUrl:
       "https://web.archive.org/web/20250913214806/https://metalfactory.ch/music-reviews/aktuell/lp-cd-reviews/review/exelerate-hell-for-the-helpless",
@@ -588,7 +588,7 @@ export const testimonials = [
   {
     type: "release",
     release: hellForTheHelpLessAlbum,
-    date: new Date("2025-09-12 12:00"),
+    date: new Date("2025-09-12T12:00+02:00"),
     url: "https://powermetal.de/review/review-Exelerate/Hell_For_The_Helpless,44933.html",
     archiveUrl:
       "https://web.archive.org/web/20250913214934/https://powermetal.de/review/review-Exelerate/Hell_For_The_Helpless,44933.html",

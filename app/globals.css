@@ -79,3 +79,35 @@ a.ftvLink:hover img {
 .otherHeadliners a:first-child::before {
   content: "";
 }
+
+/* Review score icons, see app/skull.tsx */
+.skulls {
+  margin-left: -2px;
+  color: oklch(92.8% 0.006 264.531 / 50%);
+}
+.skulls use {
+  filter: drop-shadow(0px 0px 24px rgba(0, 0, 0, 1));
+}
+.skulls .on {
+  color: #ffd400;
+}
+.skulls .half {
+  color: rgba(243, 221, 115, 0.75);
+}
+
+/* Band tiles in the "playmates" grids; the avatar is set inline per band. */
+a.bandCard,
+a.bandCard:hover,
+a.bandCard:active {
+  background-color: rgba(0, 0, 0, 0.5);
+  background-size: cover;
+  background-position: center;
+  padding: 7.5% 0.75em;
+  color: white;
+  text-shadow:
+    0 0 5rem black,
+    0 0 4rem black,
+    0 0 3rem black,
+    0 0 2rem black;
+  width: 100%;
+}

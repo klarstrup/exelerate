@@ -481,17 +481,9 @@ export default async function Home() {
               key={band.id}
               href={band.uri}
               target="_blank"
-              className="shadow-lg shadow-black/40 flex flex-1 rounded-[33%] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none aspect-square text-center"
+              className="bandCard shadow-lg shadow-black/40 flex flex-1 rounded-[33%] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none aspect-square text-center"
               style={{
-                backgroundColor: "rgba(0, 0, 0, 0.5)",
                 backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                padding: "7.5% 0.75em",
-                color: "white",
-                textShadow:
-                  "0 0 5rem black,0 0 4rem black,0 0 3rem black,0 0 2rem black",
-                width: "100%",
               }}
             >
               {band.displayName.replace(" (DK)", "")}
@@ -513,17 +505,9 @@ export default async function Home() {
               key={band.id}
               href={band.uri}
               target="_blank"
-              className="shadow-lg shadow-black/40 lex flex-1 rounded-[33px] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center"
+              className="bandCard shadow-lg shadow-black/40 lex flex-1 rounded-[33px] justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center"
               style={{
-                backgroundColor: "rgba(0, 0, 0, 0.5)",
                 backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                padding: "7.5% 0.75em",
-                color: "white",
-                textShadow:
-                  "0 0 5rem black,0 0 4rem black,0 0 3rem black,0 0 2rem black",
-                width: "100%",
               }}
             >
               {band.displayName.replace(" (DK)", "")}
