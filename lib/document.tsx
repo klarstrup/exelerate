@@ -35,18 +35,12 @@ export function Document({
   const background = backgrounds[backgroundIndex];
 
   return (
-    <html
-      lang="en"
-      itemScope
-      itemType="http://schema.org/Organization"
-      style={{ minHeight: "100vh" }}
-    >
+    <html lang="en" style={{ minHeight: "100vh" }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Exelerate</title>
         <meta name="description" content={description} />
-        <meta itemProp="name" content="Exelerate" />
         {[
           "Io Klarstrup",
           "Stefan Jensen",
@@ -81,13 +75,7 @@ export function Document({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet={assets.logo.srcSet}
-          imageSizes={assets.logo.sizes}
-          fetchPriority="high"
-        />
+        {/* React adds the preload for the logo itself (it has fetchPriority="high"). */}
         {/* The whole stylesheet, inlined by the build: no extra request. */}
         <style dangerouslySetInnerHTML={{ __html: assets.css }} />
       </head>
@@ -128,26 +116,6 @@ export function Document({
           <source src={background.h264} type="video/mp4" media={motionOk} />
         </video>
         {children}
-        <div hidden>
-          <div itemProp="brand">Power Thrash Metal</div>
-          <div itemProp="member" itemScope itemType="http://schema.org/Person">
-            <span itemProp="name">Stefan Jensen</span>
-            <span itemProp="jobTitle">Singer</span>
-            <span itemProp="jobTitle">Rhythm Guitarist</span>
-          </div>
-          <div itemProp="member" itemScope itemType="http://schema.org/Person">
-            <span itemProp="name">Io Klarstrup</span>
-            <span itemProp="jobTitle">Bass Guitarist</span>
-          </div>
-          <div itemProp="member" itemScope itemType="http://schema.org/Person">
-            <span itemProp="name">Mads Nikolai Sørensen</span>
-            <span itemProp="jobTitle">Lead Guitarist</span>
-          </div>
-          <div itemProp="member" itemScope itemType="http://schema.org/Person">
-            <span itemProp="name">Stig Eilsøe-Madsen</span>
-            <span itemProp="jobTitle">Drummer</span>
-          </div>
-        </div>
         {/* Vercel Web Analytics. */}
         <script defer src="/_vercel/insights/script.js" />
       </body>

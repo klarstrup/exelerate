@@ -81,11 +81,11 @@ export function Home({
         image: "https://exelerate.dk/opengraph-image.jpg",
         logo: "https://exelerate.dk/icon.png",
         member: [
-          "Stefan Jensen",
-          "Io Klarstrup",
-          "Mads Nikolai Sørensen",
-          "Stig Eilsøe-Madsen",
-        ].map((name) => ({ "@type": "Person", name })),
+          ["Stefan Jensen", "Singer", "Rhythm Guitarist"],
+          ["Io Klarstrup", "Bass Guitarist"],
+          ["Mads Nikolai Sørensen", "Lead Guitarist"],
+          ["Stig Eilsøe-Madsen", "Drummer"],
+        ].map(([name, ...jobTitle]) => ({ "@type": "Person", name, jobTitle })),
         album: {
           "@type": "MusicAlbum",
           name: "Hell for the Helpless",
