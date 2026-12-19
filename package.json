@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "ts": "bun check",
     "ci": "bun run build && bunx npm-run-all --parallel ts lint",
-    "snapshot": "bun scripts/songkick-snapshot.ts"
+    "snapshot": "bun scripts/songkick-snapshot.ts",
+    "links": "bun scripts/check-links.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",

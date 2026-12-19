@@ -27,6 +27,7 @@ The website of the band Exelerate. One page, no framework, no client-side JavaSc
 | `bun run start` | Serves the built site at http://localhost:3000 |
 | `bun run ci` | Build, type check (`bun check`) and lint (`oxlint`) |
 | `bun run snapshot` | Refreshes `lib/songkick-snapshot.json` from Songkick |
+| `bun run links` | Checks that the review links still work; lists the ones that are gone |
 
 `SONGKICK_APIKEY` must be set in `.env.local` locally, and in Vercel and GitHub Actions.
 
