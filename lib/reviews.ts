@@ -6,6 +6,8 @@ export interface Review {
   pullQuote: string;
   url: string;
   archiveUrl: string;
+  /** The original page no longer exists, so the card links to archiveUrl. */
+  originalGone?: true;
   score?: number;
   scoreMax?: number;
 }
@@ -229,6 +231,7 @@ export const testimonials = [
     type: "release",
     release: exelerateAlbum,
     url: "https://metalgodstv.com/exelerate-album-review-exelerate/",
+    originalGone: true,
     archiveUrl:
       "https://web.archive.org/web/20250525214925/https://metalgodstv.com/exelerate-album-review-exelerate/",
     source: "Metal Gods TV",
@@ -350,8 +353,9 @@ export const testimonials = [
     type: "release",
     release: exelerateAlbum,
     url: "https://www.ever-metal.com/2023/03/20/exelerate-exelerate/",
+    originalGone: true,
     archiveUrl:
-      "https://web.archive.org/web/20250525214925/https://www.ever-metal.com/2023/03/20/exelerate-exelerate/",
+      "https://web.archive.org/web/20230510170303/https://www.ever-metal.com/2023/03/20/exelerate-exelerate/",
     date: new Date("2023-03-20"),
     source: "Ever Metal",
     score: 9,
@@ -761,6 +765,7 @@ export const testimonials = [
     release: hellForTheHelpLessAlbum,
     date: new Date("2025-09-28"),
     url: "https://metalgodstv.com/exelerate-album-review-hell-for-the-helpless/",
+    originalGone: true,
     archiveUrl:
       "https://web.archive.org/web/20250929082253/https://metalgodstv.com/exelerate-album-review-hell-for-the-helpless/",
     source: "Metal Gods TV",

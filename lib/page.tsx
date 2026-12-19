@@ -409,7 +409,11 @@ export function Home({
                 <div>
                   <div>
                     <a
-                      href={testimonial.url}
+                      href={
+                        "originalGone" in testimonial
+                          ? testimonial.archiveUrl
+                          : testimonial.url
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                     >
