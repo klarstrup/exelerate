@@ -188,9 +188,7 @@ export function Home({
         />
       </a>
       <div className="text-center text-5xl lg:text-8xl my-[4vh] text-shadow-lg text-shadow-black/40">
-        <div className="text-2xl lg:text-5xl leading-none">
-          NEW ALBUM
-        </div>
+        <div className="text-2xl lg:text-5xl leading-none">NEW ALBUM</div>
         <span className="-ml-3">&quot;</span>
         <a href="https://exelerate.bandcamp.com/album/hell-for-the-helpless">
           HELL FOR <span className="whitespace-nowrap">THE HELPLESS</span>
@@ -297,9 +295,7 @@ export function Home({
             ) : null}
           </center>
         ) : null}
-        <div
-          className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 flex justify-around flex-wrap my-[4vh]"
-        >
+        <div className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 flex justify-around flex-wrap my-[4vh]">
           <a
             href="https://www.facebook.com/Exelerateband"
             title="Main social"
@@ -336,135 +332,134 @@ export function Home({
       </div>
       <ul className="reviews relative z-2 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
         {Array.from(testimonials)
-            .toSorted((a, b) => compareDesc(a.date, b.date))
-            .toSorted((a, b) =>
-              a.score && a.scoreMax && b.score && b.scoreMax
-                ? b.score / b.scoreMax - a.score / a.scoreMax
-                : b.score && b.scoreMax
-                  ? 1
-                  : a.score && a.scoreMax
-                    ? -1
-                    : 0,
-            )
-            .toSorted((a, b) => {
-              const aDate = a.release?.releaseDate ?? a.showTime;
-              const bDate = b.release?.releaseDate ?? b.showTime;
+          .toSorted((a, b) => compareDesc(a.date, b.date))
+          .toSorted((a, b) =>
+            a.score && a.scoreMax && b.score && b.scoreMax
+              ? b.score / b.scoreMax - a.score / a.scoreMax
+              : b.score && b.scoreMax
+                ? 1
+                : a.score && a.scoreMax
+                  ? -1
+                  : 0,
+          )
+          .toSorted((a, b) => {
+            const aDate = a.release?.releaseDate ?? a.showTime;
+            const bDate = b.release?.releaseDate ?? b.showTime;
 
-              return aDate && bDate
-                ? compareDesc(aDate, bDate)
-                : bDate
-                  ? 1
-                  : aDate
-                    ? -1
-                    : 0;
-            })
-            .map((testimonial) => {
-              const songkickConcert = testimonial.songkickId
-                ? concerts.get(testimonial.songkickId)
-                : undefined;
-
-              // 0-3: how much the score earns the card in width and type size.
-              const ratio =
-                testimonial.score && testimonial.scoreMax
-                  ? testimonial.score / testimonial.scoreMax
+            return aDate && bDate
+              ? compareDesc(aDate, bDate)
+              : bDate
+                ? 1
+                : aDate
+                  ? -1
                   : 0;
-              const tier =
-                ratio >= 1 ? 3 : ratio >= 0.9 ? 2 : ratio >= 0.75 ? 1 : 0;
-              // Shorter quotes get bigger type; see the .q0-.q9 steps in globals.css.
-              const { length } = testimonial.pullQuote;
-              const lengthStep =
-                length > 160
-                  ? 0
-                  : length > 80
-                    ? 1
-                    : length > 40
-                      ? 2
-                      : length > 20
-                        ? 3
-                        : length > 10
-                          ? 4
-                          : 5;
-              const quoteSize = lengthStep + [0, 2, 3, 4][tier];
+          })
+          .map((testimonial) => {
+            const songkickConcert = testimonial.songkickId
+              ? concerts.get(testimonial.songkickId)
+              : undefined;
 
-              return (
-                <li
-                  key={testimonial.url}
-                  className={tier ? `t${tier}` : undefined}
-                >
+            // 0-3: how much the score earns the card in width and type size.
+            const ratio =
+              testimonial.score && testimonial.scoreMax
+                ? testimonial.score / testimonial.scoreMax
+                : 0;
+            const tier =
+              ratio >= 1 ? 3 : ratio >= 0.9 ? 2 : ratio >= 0.75 ? 1 : 0;
+            // Shorter quotes get bigger type; see the .q0-.q9 steps in globals.css.
+            const { length } = testimonial.pullQuote;
+            const lengthStep =
+              length > 160
+                ? 0
+                : length > 80
+                  ? 1
+                  : length > 40
+                    ? 2
+                    : length > 20
+                      ? 3
+                      : length > 10
+                        ? 4
+                        : 5;
+            const quoteSize = lengthStep + [0, 2, 3, 4][tier];
+
+            return (
+              <li
+                key={testimonial.url}
+                className={tier ? `t${tier}` : undefined}
+              >
+                <div>
                   <div>
-                    <div>
+                    <a
+                      href={testimonial.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {testimonial.source}
+                    </a>
+                    {testimonial.type === "concert" && songkickConcert ? (
                       <a
-                        href={testimonial.url}
+                        href={`https://www.songkick.com/concerts/${testimonial.songkickId}`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {testimonial.source}
+                        {songkickConcert ? (
+                          <>
+                            <span>
+                              {songkickConcert.venue?.displayName ||
+                                songkickConcert.location.city}
+                            </span>
+                            ,{" "}
+                            <time
+                              title={`${songkickConcert.start.date}  ${songkickConcert.start.time}`}
+                              dateTime={
+                                songkickConcert.start.datetime ??
+                                String(songkickConcert.start.date)
+                              }
+                            >
+                              {new Date(
+                                songkickConcert.start.datetime ||
+                                  setHours(
+                                    new Date(songkickConcert.start.date),
+                                    16,
+                                  ) ||
+                                  "",
+                              ).toLocaleDateString("da-DK", {
+                                timeZone: "Europe/Copenhagen",
+                              })}
+                            </time>
+                          </>
+                        ) : (
+                          "Concert"
+                        )}
                       </a>
-                      {testimonial.type === "concert" && songkickConcert ? (
-                        <a
-                          href={`https://www.songkick.com/concerts/${testimonial.songkickId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {songkickConcert ? (
-                            <>
-                              <span>
-                                {songkickConcert.venue?.displayName ||
-                                  songkickConcert.location.city}
-                              </span>
-                              ,{" "}
-                              <time
-                                title={`${songkickConcert.start.date}  ${songkickConcert.start.time}`}
-                                dateTime={
-                                  songkickConcert.start.datetime ??
-                                  String(songkickConcert.start.date)
-                                }
-                              >
-                                {new Date(
-                                  songkickConcert.start.datetime ||
-                                    setHours(
-                                      new Date(songkickConcert.start.date),
-                                      16,
-                                    ) ||
-                                    "",
-                                ).toLocaleDateString("da-DK", {
-                                  timeZone: "Europe/Copenhagen",
-                                })}
-                              </time>
-                            </>
-                          ) : (
-                            "Concert"
-                          )}
-                        </a>
-                      ) : testimonial.type === "release" &&
-                        testimonial.release ? (
-                        <a
-                          href={`https://www.metal-archives.com/albums/x/x/${testimonial.release.metalArchivesAlbumId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="release"
-                        >
-                          &quot;
-                          {testimonial.release.title}
-                          &quot; (
-                          {testimonial.release.releaseDate.getFullYear()})
-                        </a>
-                      ) : null}
-                    </div>
-
-                    {testimonial.score && testimonial.scoreMax ? (
-                      <ScoreSkulls
-                        score={testimonial.score}
-                        scoreMax={testimonial.scoreMax}
-                      />
+                    ) : testimonial.type === "release" &&
+                      testimonial.release ? (
+                      <a
+                        href={`https://www.metal-archives.com/albums/x/x/${testimonial.release.metalArchivesAlbumId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="release"
+                      >
+                        &quot;
+                        {testimonial.release.title}
+                        &quot; ({testimonial.release.releaseDate.getFullYear()})
+                      </a>
                     ) : null}
                   </div>
-                  <div>
-                    <p className={`q${quoteSize}`}>{testimonial.pullQuote}</p>
-                  </div>
-                </li>
-              );
-            })}
+
+                  {testimonial.score && testimonial.scoreMax ? (
+                    <ScoreSkulls
+                      score={testimonial.score}
+                      scoreMax={testimonial.scoreMax}
+                    />
+                  ) : null}
+                </div>
+                <div>
+                  <p className={`q${quoteSize}`}>{testimonial.pullQuote}</p>
+                </div>
+              </li>
+            );
+          })}
       </ul>
       <div
         className="text-center text-5xl lg:text-8xl my-[4vh] text-shadow-lg text-shadow-black/40"
