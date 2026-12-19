@@ -48,6 +48,10 @@ export async function loadPageData() {
   return { nextShows, nextShow, ticketLink, concerts, bandsWeHavePlayedWith };
 }
 
+/** Tooltip text for a show's date; Songkick has no start time for some shows. */
+const dateAndTime = (start: { date: unknown; time?: string | null }) =>
+  [start.date, start.time].filter(Boolean).join("  ");
+
 const { logo, ftvLogo } = assets;
 // The three stacked logos are 35vh tall; this is the matching width.
 const logoWidth = `${0.35 * (logo.width / logo.height) * 100}vh`;
@@ -215,7 +219,7 @@ export function Home({
               {isToday(new Date(nextShow.start.datetime)) ? null : <>in </>}
               <a target="_blank" href={nextShow.uri}>
                 <time
-                  title={`${nextShow.start.date}  ${nextShow.start.time}`}
+                  title={dateAndTime(nextShow.start)}
                   dateTime={nextShow.start.datetime || undefined}
                 >
                   {isToday(new Date(nextShow.start.datetime)) ? (
@@ -419,7 +423,7 @@ export function Home({
                             </span>
                             ,{" "}
                             <time
-                              title={`${songkickConcert.start.date}  ${songkickConcert.start.time}`}
+                              title={dateAndTime(songkickConcert.start)}
                               dateTime={
                                 songkickConcert.start.datetime ??
                                 String(songkickConcert.start.date)

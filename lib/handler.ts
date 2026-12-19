@@ -5,6 +5,10 @@ import { renderPage } from "./render";
 // After that it keeps serving the old page while a fresh one renders.
 const FRESH_SECONDS = 12_000; // 200 minutes
 const RETRY_SECONDS = 600; // when Songkick was unreachable, try again sooner
+// How much longer an old page may still be served (while a fresh one renders in
+// the background). Kept short because the page says "next show in N days": the
+// first visitor after a quiet spell must not get a count that is days out of date.
+const STALE_OK_SECONDS = 43_200; // 12 hours
 
 /** The Vercel Function behind "/". The build bundles it into .vercel/output. */
 export default async function handler(
@@ -17,7 +21,7 @@ export default async function handler(
     response.setHeader("Content-Type", "text/html; charset=utf-8");
     response.setHeader(
       "Cache-Control",
-      `public, max-age=0, s-maxage=${stale ? RETRY_SECONDS : FRESH_SECONDS}, stale-while-revalidate=604800`,
+      `public, max-age=0, s-maxage=${stale ? RETRY_SECONDS : FRESH_SECONDS}, stale-while-revalidate=${STALE_OK_SECONDS}`,
     );
     response.end(html);
   } catch (error) {
