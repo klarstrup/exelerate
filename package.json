@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev": "bun scripts/serve.ts --watch",
     "build": "bun scripts/build.ts",
     "start": "bun scripts/serve.ts",
     "lint": "oxlint",

@@ -14,12 +14,11 @@ The website of the band Exelerate. One page, no framework, no client-side JavaSc
 
 | Command | What it does |
 | --- | --- |
+| `bun run dev` | Builds, serves at http://localhost:3000 and rebuilds when a file changes (refresh the browser yourself) |
 | `bun run build` | Compiles Tailwind, resizes images, hashes assets, bundles the function into `.vercel/output` and test-renders the page |
 | `bun run start` | Serves the built site at http://localhost:3000 |
 | `bun run ci` | Build, type check (`bun check`) and lint (`oxlint`) |
 | `bun run snapshot` | Refreshes `lib/songkick-snapshot.json` from Songkick |
-
-There is no dev server: run `bun run build && bun run start` after a change.
 
 `SONGKICK_APIKEY` must be set in `.env.local` locally, and in Vercel and GitHub Actions.
 
