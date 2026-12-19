@@ -18,6 +18,10 @@ const backgrounds = [
 ];
 
 const motionOk = "(prefers-reduced-motion: no-preference)";
+// The portrait videos are 3:4. On a screen that shape or taller, the video is
+// fitted to the screen's height, so nothing outside that middle part shows.
+const tallScreen = "(max-aspect-ratio: 3/4)";
+const portraitAv1Codec = "av01.0.04M.08";
 const description = "Danish Power Thrash Metal quartet from Copenhagen";
 const shareImage = "https://exelerate.dk/opengraph-image.jpg";
 
@@ -105,9 +109,21 @@ export function Document({
           muted
           playsInline
         >
-          {/* AV1 is roughly half the size; browsers without it fall back to H.264.
-              Visitors who have asked their device for reduced motion get neither:
-              they see the still behind the video and download no video at all. */}
+          {/* The browser takes the first source it can use. Tall screens (phones)
+              get the smaller portrait cut. AV1 is roughly half the size; browsers
+              without it fall back to H.264. Visitors who have asked their device
+              for reduced motion get none: they see the still behind the video
+              and download no video at all. */}
+          <source
+            src={background.portraitAv1}
+            type={`video/mp4; codecs="${portraitAv1Codec}"`}
+            media={`${motionOk} and ${tallScreen}`}
+          />
+          <source
+            src={background.portraitH264}
+            type="video/mp4"
+            media={`${motionOk} and ${tallScreen}`}
+          />
           <source
             src={background.av1}
             type={`video/mp4; codecs="${background.av1Codec}"`}

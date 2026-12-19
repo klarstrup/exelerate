@@ -81,18 +81,25 @@ const [logo, ftvLogo, fontLatin, fontLatinExt, favicon, touchIcon] =
     icon(180),
   ]);
 // Each background: a still shown while the video loads, and the video as AV1
-// (about half the size) with H.264 for browsers that cannot play it.
+// (about half the size) with H.264 for browsers that cannot play it. The
+// "portrait" videos are for phones: the middle 3:4 of the picture at 540x720,
+// which is all a tall screen shows of it anyway. They were made with:
+//   ffmpeg -i <the _ffmpeg_24.mp4 file> -vf "crop=ih*3/4:ih,scale=540:720:flags=lanczos" -an -movflags +faststart
+//     -c:v libsvtav1 -preset 4 -crf 22 (The Madness) or 35 (Impending Doom) -g 240 -svtav1-params tune=0
+//     -c:v libx264 -preset veryslow -crf 21 (The Madness) or 23 (Impending Doom) -profile:v high -g 240
 const [madness, impendingDoom] = await Promise.all(
   [
     ["the-madness", "the_madness_bg_cut.jpg", "the_madness_bg_cut"],
     ["impending-doom", "impending_doom_bg_cut_720_ffmpeg_24.jpg", "impending_doom_bg_cut_720"],
   ].map(async ([name, still, video]) => {
-    const [image, av1, h264] = await Promise.all([
+    const [image, av1, h264, portraitAv1, portraitH264] = await Promise.all([
       hashed(still, name, "jpg"),
       hashed(`video/${video}_av1.mp4`, `${name}-av1`, "mp4"),
       hashed(`video/${video}_ffmpeg_24.mp4`, `${name}-h264`, "mp4"),
+      hashed(`video/${video}_portrait_av1.mp4`, `${name}-portrait-av1`, "mp4"),
+      hashed(`video/${video}_portrait_h264.mp4`, `${name}-portrait-h264`, "mp4"),
     ]);
-    return { image, av1, h264 };
+    return { image, av1, h264, portraitAv1, portraitH264 };
   }),
 );
 
