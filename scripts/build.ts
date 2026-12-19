@@ -4,14 +4,21 @@
 //   .vercel/output/config.json             redirects, rewrites, cache headers
 // Run with `bun run build`; preview the result with `bun run start`.
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { rmSync } from "node:fs";
+import { cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import tailwind from "@tailwindcss/postcss";
 import postcss from "postcss";
 import sharp from "sharp";
 
 const root = new URL("../", import.meta.url);
-const out = new URL(".vercel/output/", root);
+// Everything is written to a scratch folder and moved into place at the very
+// end. Two builds at once (say `bun run dev` rebuilding while `bun run ci` runs)
+// then cannot delete each other's files, and a failed build leaves the previous
+// output alone.
+const finalOut = new URL(".vercel/output/", root);
+const out = new URL(`.vercel/output-building-${process.pid}/`, root);
+process.on("exit", () => rmSync(out, { recursive: true, force: true }));
 const staticDir = new URL("static/", out);
 const functionDir = new URL("functions/page.func/", out);
 
@@ -252,7 +259,11 @@ if (page.status !== 200 || reviewCards < 50 || !page.html.includes('id="playmate
   );
 }
 
+const functionKb = (bundle.outputs[0].size / 1024).toFixed(0);
+await rm(finalOut, { recursive: true, force: true });
+await rename(out, finalOut);
+
 console.log(
   `Test render OK: ${reviewCards} review cards, ${(page.html.length / 1024).toFixed(0)} KB of HTML.`,
 );
-console.log(`Built .vercel/output (function ${(bundle.outputs[0].size / 1024).toFixed(0)} KB).`);
+console.log(`Built .vercel/output (function ${functionKb} KB).`);
