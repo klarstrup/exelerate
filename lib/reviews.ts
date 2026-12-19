@@ -664,8 +664,9 @@ export const testimonials = [
     release: hellForTheHelpLessAlbum,
     date: new Date("2025-09-14"),
     url: "https://musikatlas.at/special-content/news-detail/news/exelerate-hell-for-the-helpless/?tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Baction%5D=detail&cHash=df736cf22d06061d608d48341c3c18f5",
+    originalGone: true,
     archiveUrl:
-      "https://web.archive.org/web/20250915141355/http://musikatlas.at/special-content/news-detail/news/exelerate-hell-for-the-helpless/?tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Baction%5D=detail&cHash=df736cf22d06061d608d48341c3c18f5",
+      "https://web.archive.org/web/20260115021925/http://musikatlas.at/special-content/news-detail/news/exelerate-hell-for-the-helpless/?tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Baction%5D=detail&cHash=df736cf22d06061d608d48341c3c18f5",
     source: "Musikatlas.at",
     lang: "de",
     pullQuote:
