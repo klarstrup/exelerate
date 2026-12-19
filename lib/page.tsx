@@ -48,6 +48,9 @@ export async function loadPageData() {
   return { nextShows, nextShow, ticketLink, concerts, bandsWeHavePlayedWith };
 }
 
+/** Where promoters and venues reach the band. */
+const contactEmail = "booking@exelerate.dk";
+
 /** Tooltip text for a show's date; Songkick has no start time for some shows. */
 const dateAndTime = (start: { date: unknown; time?: string | null }) =>
   [start.date, start.time].filter(Boolean).join("  ");
@@ -528,6 +531,11 @@ export function Home({
             ))}
         </div>
       </div>
+      {/* At the very end, so it moves nothing above it. */}
+      <p className="text-center text-xl lg:text-3xl my-[4vh] text-shadow-lg text-shadow-black/40">
+        Booking &amp; contact:{" "}
+        <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+      </p>
     </>
   );
 }
