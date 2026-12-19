@@ -17,6 +17,7 @@ const backgrounds = [
   },
 ];
 
+const motionOk = "(prefers-reduced-motion: no-preference)";
 const description = "Danish Power Thrash Metal quartet from Copenhagen";
 const shareImage = "https://exelerate.dk/opengraph-image.jpg";
 
@@ -116,12 +117,15 @@ export function Document({
           muted
           playsInline
         >
-          {/* AV1 is roughly half the size; browsers without it fall back to H.264. */}
+          {/* AV1 is roughly half the size; browsers without it fall back to H.264.
+              Visitors who have asked their device for reduced motion get neither:
+              they see the still behind the video and download no video at all. */}
           <source
             src={background.av1}
             type={`video/mp4; codecs="${background.av1Codec}"`}
+            media={motionOk}
           />
-          <source src={background.h264} type="video/mp4" />
+          <source src={background.h264} type="video/mp4" media={motionOk} />
         </video>
         {children}
         <div hidden>
