@@ -80,7 +80,13 @@ export function Document({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link rel="preload" as="image" imageSrcSet={assets.logo.srcSet} />
+        <link
+          rel="preload"
+          as="image"
+          imageSrcSet={assets.logo.srcSet}
+          imageSizes={assets.logo.sizes}
+          fetchPriority="high"
+        />
         {/* The whole stylesheet, inlined by the build: no extra request. */}
         <style dangerouslySetInnerHTML={{ __html: assets.css }} />
       </head>

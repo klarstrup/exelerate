@@ -122,6 +122,8 @@ export function Home({
       <img
         src={logo.src}
         srcSet={logo.srcSet}
+        sizes={logo.sizes}
+        fetchPriority="high"
         alt=""
         width={300}
         height={378}
@@ -136,6 +138,8 @@ export function Home({
       <img
         src={logo.src}
         srcSet={logo.srcSet}
+        sizes={logo.sizes}
+        fetchPriority="high"
         alt=""
         width={300}
         height={378}
@@ -151,6 +155,8 @@ export function Home({
       <img
         src={logo.src}
         srcSet={logo.srcSet}
+        sizes={logo.sizes}
+        fetchPriority="high"
         alt="Exelerate"
         width={300}
         height={378}
@@ -172,6 +178,7 @@ export function Home({
         <img
           src={ftvLogo.src}
           srcSet={ftvLogo.srcSet}
+          sizes={ftvLogo.sizes}
           width={75}
           height={85}
           alt="From The Vaults"

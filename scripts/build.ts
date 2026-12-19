@@ -28,16 +28,25 @@ async function asset(name: string, extension: string, data: Uint8Array) {
 }
 const source = (path: string) => readFile(new URL(`lib/${path}`, root));
 
-/** Resizes an image to WebP at 1x and 2x widths. */
-async function responsive(file: string, name: string, widths: [number, number]) {
+/**
+ * Resizes an image to AVIF at several widths. The browser picks one from
+ * `srcSet` using `sizes`, the width the image is displayed at.
+ */
+async function responsive(file: string, name: string, widths: number[], sizes: string) {
   const input = await source(file);
   const { width = 0, height = 0 } = await sharp(input).metadata();
-  const [small, large] = await Promise.all(
+  const urls = await Promise.all(
     widths.map(async (w) =>
-      asset(`${name}-${w}`, "webp", await sharp(input).resize(w).webp({ quality: 75 }).toBuffer()),
+      asset(`${name}-${w}`, "avif", await sharp(input).resize(w).avif({ quality: 60, effort: 6 }).toBuffer()),
     ),
   );
-  return { src: large, srcSet: `${small} 1x, ${large} 2x`, width, height };
+  return {
+    src: urls.at(-1)!,
+    srcSet: urls.map((url, i) => `${url} ${widths[i]}w`).join(", "),
+    sizes,
+    width,
+    height,
+  };
 }
 
 const hashed = (file: string, name: string, extension: string) =>
@@ -55,8 +64,10 @@ const icon = async (size: number) =>
 
 const [logo, ftvLogo, fontLatin, fontLatinExt, favicon, touchIcon] =
   await Promise.all([
-    responsive("logo.png", "logo", [384, 640]),
-    responsive("ftv-logo.png", "ftv-logo", [96, 256]),
+    // Shown 35vh tall, which makes it 27.2vh wide.
+    responsive("logo.png", "logo", [256, 384, 512, 640, 768], "27.2vh"),
+    // Shown at most 75px wide (see max-w-[7.5vh] on the image).
+    responsive("ftv-logo.png", "ftv-logo", [80, 160, 240], "min(75px, 7.5vh)"),
     hashed("fonts/bebas-neue-latin.woff2", "bebas-neue-latin", "woff2"),
     hashed("fonts/bebas-neue-latin-ext.woff2", "bebas-neue-latin-ext", "woff2"),
     icon(96),
