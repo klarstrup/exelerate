@@ -133,7 +133,7 @@ export function Document({
           />
           <source src={background.h264} type="video/mp4" media={motionOk} />
         </video>
-        {children}
+        <main>{children}</main>
         {/* Vercel Web Analytics. */}
         <script defer src="/_vercel/insights/script.js" />
       </body>

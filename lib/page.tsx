@@ -165,23 +165,26 @@ export function Home({
         }}
         className="mx-auto block"
       />
-      <img
-        src={logo.src}
-        srcSet={logo.srcSet}
-        sizes={logo.sizes}
-        fetchPriority="high"
-        alt="Exelerate"
-        width={300}
-        height={378}
-        decoding="async"
-        style={{
-          height: "35vh",
-          marginTop: "-35.125vh",
-          width: logoWidth,
-          filter: "invert(1)",
-        }}
-        className="mx-auto block"
-      />
+      {/* The page's main heading, for screen readers and search engines. */}
+      <h1>
+        <img
+          src={logo.src}
+          srcSet={logo.srcSet}
+          sizes={logo.sizes}
+          fetchPriority="high"
+          alt="Exelerate"
+          width={300}
+          height={378}
+          decoding="async"
+          style={{
+            height: "35vh",
+            marginTop: "-35.125vh",
+            width: logoWidth,
+            filter: "invert(1)",
+          }}
+          className="mx-auto block"
+        />
+      </h1>
       <a
         href="https://fromthevaults.dk/"
         target="_blank"
@@ -343,7 +346,10 @@ export function Home({
           </a>
         </div>
       </div>
-      <ul className="reviews relative z-2 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense">
+      <ul
+        aria-label="Reviews"
+        className="reviews relative z-2 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-y-6 max-w-400 mx-auto gap-x-4 grid-flow-dense"
+      >
         {Array.from(testimonials)
           .toSorted((a, b) => compareDesc(a.date, b.date))
           .toSorted((a, b) =>
@@ -480,9 +486,9 @@ export function Home({
         className="text-center text-5xl lg:text-8xl my-[4vh] text-shadow-lg text-shadow-black/40"
         id="playmates"
       >
-        <div className="text-white text-4xl lg:text-7xl leading-[0.8]">
+        <h2 className="text-white text-4xl lg:text-7xl leading-[0.8]">
           FRIENDS, FAMILY &amp; PLAYMATES:
-        </div>
+        </h2>
       </div>
       <div className="lazyBands">
         <div className="grid gap-4 max-w-400 mx-auto my-[4vh] items-center place-content-center grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">

@@ -17,7 +17,8 @@ const PITCH = 324;
 
 /**
  * A row of skulls for a review score, as one <svg>. Scores out of 100 are shown
- * out of 10. Colours and the drop shadow live in globals.css (.skulls).
+ * out of 10. Colours and the drop shadow live in globals.css (.skulls). The
+ * label is what a screen reader says instead of the icons.
  */
 export function ScoreSkulls({
   score,
@@ -33,6 +34,8 @@ export function ScoreSkulls({
   return (
     <svg
       className="skulls"
+      role="img"
+      aria-label={`Score: ${filled} out of ${count}`}
       width={20 + 18 * (count - 1)}
       height="40"
       viewBox={`260 0 ${360 + PITCH * (count - 1)} 500`}
