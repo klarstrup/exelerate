@@ -56,7 +56,11 @@ const rewrites: Record<string, string> = {
   "/rider": "/rider/index.html",
   "/tech/no-iem": "/tech/no-iem.html",
 };
-const redirects: Record<string, string> = { "/tech": "/rider", "/tech/iem": "/rider" };
+const redirects: Record<string, string> = {
+  "/tech": "/rider",
+  "/tech/iem": "/rider",
+  "/page": "/",
+};
 
 const port = Number(process.env.PORT ?? 3000);
 createServer(async (request, response) => {

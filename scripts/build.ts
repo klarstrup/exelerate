@@ -230,6 +230,11 @@ await writeFile(
           headers: { "Cache-Control": "public, max-age=31536000, immutable" },
           continue: true,
         },
+        // "/page" is only the function's internal name; send visitors who land on
+        // it to the home page. This must stay above the rewrite below: routes are
+        // matched against the address the visitor asked for, so "/" itself never
+        // hits it.
+        { src: "^/page/?$", status: 307, headers: { Location: "/" } },
         { src: "^/$", dest: "/page" },
         { src: "^/rider/?$", dest: "/rider/index.html" },
         { src: "^/tech/no-iem/?$", dest: "/tech/no-iem.html" },
