@@ -9,6 +9,14 @@ The website of the band Exelerate. One page, no framework, no client-side JavaSc
 - Shows, the band list and concert details come from Songkick (`lib/actions.ts`). If Songkick is unreachable, the saved responses in `lib/songkick-snapshot.json` are used and the CDN retries after 10 minutes.
 - Reviews live in `lib/reviews.ts`.
 - `public/` is served as is (the rider pages, the share image, the icon).
+- The build also writes `/favicon.ico` and the "page not found" page (`scripts/build.ts`).
+
+## Common edits
+
+- **Add a review:** add an entry at the "New reviews go here" marker in `lib/reviews.ts`. `lang` is the language of the quote (`"en"`, `"da"`, `"de"`, ...). A score makes the card wider and the quote larger.
+- **Add a friend band we have not played with:** add a `getArtistById(<Songkick artist id>)` line at the top of `getBandsWeHavePlayedWith()` in `lib/actions.ts`. Bands from our Songkick gig history appear on their own.
+- **Fix a band's link, play count or last-played date:** add it to `bandMetaData` in `lib/actions.ts`.
+- **Band pictures:** nothing to do. Each render asks Songkick's image server whether a band has a picture; bands without one get a text tile.
 
 ## Commands
 
