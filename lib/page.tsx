@@ -101,10 +101,17 @@ export function Home({
           "https://www.songkick.com/artists/6777179-exelerate",
         ],
       },
-      ...nextShows.map((show) => ({
+      ...nextShows.map((show, index) => ({
         "@type": show.type === "Festival" ? "Festival" : "MusicEvent",
         name: show.displayName,
-        startDate: show.start.datetime ?? String(show.start.date),
+        // Songkick writes the time zone as +0100; search engines expect +01:00.
+        startDate:
+          show.start.datetime?.replace(/([+-]\d{2})(\d{2})$/, "$1:$2") ??
+          String(show.start.date),
+        // The ticket link is only looked up for the first show.
+        ...(index === 0 && ticketLink
+          ? { offers: { "@type": "Offer", url: ticketLink } }
+          : {}),
         eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         url: show.uri,

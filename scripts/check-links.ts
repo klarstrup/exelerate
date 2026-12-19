@@ -22,6 +22,10 @@ async function check(url: string) {
     if (response.status === 404 || response.status === 410) {
       return `gone: HTTP ${response.status}`;
     }
+    // The site now sits behind a password prompt (bot blockers answer 403, not 401).
+    if (response.status === 401 && response.headers.has("www-authenticate")) {
+      return "gone: now asks visitors for a password";
+    }
     return response.ok ? "ok" : `unknown: HTTP ${response.status}`;
   } catch (error) {
     const cause = error instanceof Error ? (error.cause as { code?: string })?.code : "";
