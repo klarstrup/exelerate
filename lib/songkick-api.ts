@@ -17,7 +17,7 @@ type ResultsPage<Results> = {
  */
 export const responses = new Map<string, unknown>();
 
-/** How many requests have been answered from the snapshot instead of Songkick. */
+/** How many requests Songkick did not answer (most are then answered from the snapshot). */
 export let snapshotFallbacks = 0;
 
 export const profilePictureUrl = (artistId: number) =>
@@ -92,6 +92,8 @@ export async function fetchSongkick<Results>(
 
   const saved = savedResponses[path] as ResultsPage<Results> | undefined;
   if (!saved) {
+    // Counted too, so the page is retried soon instead of cached for hours.
+    snapshotFallbacks++;
     throw new Error(`Songkick ${path}: ${failure} (and not in the snapshot)`);
   }
   snapshotFallbacks++;

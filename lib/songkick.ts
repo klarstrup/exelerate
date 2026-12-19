@@ -1,3 +1,4 @@
+// oxlint-disable-next-line typescript/no-namespace
 export namespace Songkick {
   export interface Event {
     id: number;
@@ -17,7 +18,7 @@ export namespace Songkick {
   }
 
   export interface End {
-    date: Date;
+    date: string;
     time: null | string;
     datetime: null | string;
   }
@@ -67,6 +68,8 @@ export namespace Songkick {
 
   export enum Status {
     Ok = "ok",
+    Cancelled = "cancelled",
+    Postponed = "postponed",
   }
 
   export enum Type {
@@ -95,6 +98,7 @@ export namespace Songkick {
     performance: Performance[];
     venue: VenueDetails;
     status: string;
+    end?: Start;
     series?: Series;
   }
 
@@ -130,9 +134,9 @@ export namespace Songkick {
   }
 
   export interface Start {
-    time: string;
-    date: Date;
-    datetime: string;
+    time: string | null;
+    date: string;
+    datetime: string | null;
   }
 
   export interface VenueDetails {

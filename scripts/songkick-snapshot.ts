@@ -9,11 +9,12 @@ import {
   getUpcomingEvents,
 } from "../lib/actions";
 import { testimonials } from "../lib/reviews";
+import { SONGKICK_ARTIST_ID } from "../lib/site";
 import { responses, snapshotFallbacks } from "../lib/songkick-api";
 
-const upcoming = await getUpcomingEvents(6777179);
+const upcoming = await getUpcomingEvents(SONGKICK_ARTIST_ID);
 await getBandsWeHavePlayedWith();
-if (upcoming[0]) await getEvent(upcoming[0].id);
+await Promise.all(upcoming.map((event) => getEvent(event.id)));
 await Promise.all(
   testimonials.map(({ songkickId }) => songkickId && getEvent(songkickId)),
 );

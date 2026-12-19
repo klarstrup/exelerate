@@ -1,16 +1,15 @@
-import {
-  compareDesc,
-  formatDistanceToNowStrict,
-  isToday,
-  setHours,
-} from "date-fns";
+import { compareDesc, setHours } from "date-fns";
 import { Fragment } from "react";
-import {
-  getBandsWeHavePlayedWith,
-  getEvent,
-  getUpcomingEvents,
-} from "./actions";
+import { getBandsWeHavePlayedWith, getEvent } from "./actions";
 import assets from "./assets.generated.json";
+import { todayInCopenhagen } from "./dates";
+import { jsonLd, musicEvent } from "./event-schema";
+import {
+  getUpcomingShows,
+  otherPerformers,
+  statusLabel,
+  venueLink,
+} from "./shows";
 import { profilePictureUrl } from "./songkick-api";
 import { testimonials } from "./reviews";
 import { ScoreSkulls, SkullDefs } from "./skull";
@@ -18,34 +17,15 @@ import { ScoreSkulls, SkullDefs } from "./skull";
 /** Everything the page needs from Songkick. */
 export async function loadPageData() {
   const concertIds = testimonials.flatMap((t) => t.songkickId ?? []);
-  const [nextShows, bandsWeHavePlayedWith, concertEntries] = await Promise.all([
-    getUpcomingEvents(6777179),
+  const [shows, bandsWeHavePlayedWith, concertEntries] = await Promise.all([
+    getUpcomingShows(),
     getBandsWeHavePlayedWith(),
     Promise.all(
       concertIds.map(async (id) => [id, await getEvent(id)] as const),
     ),
   ]);
-  const concerts = new Map(concertEntries);
-  const [nextShow, ticketLink] = nextShows[0]?.uri
-    ? await Promise.all([
-        getEvent(nextShows[0].id),
-        // The ticket link only exists on Songkick's web page for the show. It is
-        // a nice-to-have: if that page is slow or down, render without it.
-        fetch(nextShows[0].uri, { signal: AbortSignal.timeout(10_000) })
-          .then((r) => r.text())
-          .then((html) => {
-            const path = html.match(/(\/tickets\/[0-9]+\?)/)?.[1];
-            return path ? new URL(path, "https://www.songkick.com").href : null;
-          })
-          .catch((error: unknown) => {
-            const reason = error instanceof Error ? error.name : "error";
-            console.warn(`No ticket link (${reason})`);
-            return null;
-          }),
-      ])
-    : [];
 
-  return { nextShows, nextShow, ticketLink, concerts, bandsWeHavePlayedWith };
+  return { shows, concerts: new Map(concertEntries), bandsWeHavePlayedWith };
 }
 
 /** Where promoters and venues reach the band. */
@@ -55,25 +35,33 @@ const contactEmail = "booking@exelerate.dk";
 const dateAndTime = (start: { date: unknown; time?: string | null }) =>
   [start.date, start.time].filter(Boolean).join("  ");
 
+/** Whole days from today (in Copenhagen) to a YYYY-MM-DD date. */
+const daysUntil = (date: string) =>
+  Math.round((Date.parse(date) - Date.parse(todayInCopenhagen())) / 86_400_000);
+
 const { logo, ftvLogo } = assets;
 // The three stacked logos are 35vh tall; this is the matching width.
 const logoWidth = `${0.35 * (logo.width / logo.height) * 100}vh`;
 
 export function Home({
-  nextShows,
-  nextShow,
-  ticketLink,
+  shows,
   concerts,
   bandsWeHavePlayedWith,
 }: Awaited<ReturnType<typeof loadPageData>>) {
-  // Structured data for search engines: the band, the new album and upcoming shows.
+  // Cancelled and postponed shows are not announced (search engines still get them, marked).
+  const showsThatAreOn = shows.filter((show) => !statusLabel(show));
+  const nextShow = showsThatAreOn.at(0);
+  const daysLeft = nextShow ? daysUntil(nextShow.date) : 0;
+  const others = nextShow ? otherPerformers(nextShow) : [];
+
+  // Structured data for search engines: the band and the new album (the shows follow below).
   const bandRef = {
     "@type": "MusicGroup",
     "@id": "https://exelerate.dk/#band",
     name: "Exelerate",
     url: "https://exelerate.dk",
   };
-  const jsonLd = {
+  const bandJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -104,31 +92,6 @@ export function Home({
           "https://www.songkick.com/artists/6777179-exelerate",
         ],
       },
-      ...nextShows.map((show, index) => ({
-        "@type": show.type === "Festival" ? "Festival" : "MusicEvent",
-        name: show.displayName,
-        // Songkick writes the time zone as +0100; search engines expect +01:00.
-        startDate:
-          show.start.datetime?.replace(/([+-]\d{2})(\d{2})$/, "$1:$2") ??
-          String(show.start.date),
-        // The ticket link is only looked up for the first show.
-        ...(index === 0 && ticketLink
-          ? { offers: { "@type": "Offer", url: ticketLink } }
-          : {}),
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        url: show.uri,
-        location: {
-          "@type": "Place",
-          name: show.venue?.displayName ?? show.location.city,
-          address: show.location.city,
-        },
-        performer: show.performance.map((p) =>
-          p.displayName === "Exelerate"
-            ? bandRef
-            : { "@type": "MusicGroup", name: p.displayName, url: p.artist.uri },
-        ),
-      })),
     ],
   };
 
@@ -136,11 +99,18 @@ export function Home({
     <>
       <script
         type="application/ld+json"
-        // oxlint-disable-next-line react/no-danger -- JSON-LD; "<" is escaped below
+        // oxlint-disable-next-line react/no-danger -- JSON-LD; jsonLd() escapes "<"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c"),
+          __html: jsonLd(bandJsonLd),
         }}
       />
+      {shows.length ? (
+        <script
+          type="application/ld+json"
+          // oxlint-disable-next-line react/no-danger -- JSON-LD; jsonLd() escapes "<"
+          dangerouslySetInnerHTML={{ __html: jsonLd(shows.map(musicEvent)) }}
+        />
+      ) : null}
       <SkullDefs />
       <img
         src={logo.src}
@@ -229,80 +199,63 @@ export function Home({
           <center className="nextGig text-3xl lg:text-6xl my-[4vh]">
             Next show is{" "}
             <span>
-              {isToday(new Date(nextShow.start.datetime)) ? null : <>in </>}
+              {daysLeft > 0 ? <>in </> : null}
               <a target="_blank" href={nextShow.uri}>
                 <time
-                  title={dateAndTime(nextShow.start)}
-                  dateTime={nextShow.start.datetime || undefined}
+                  title={dateAndTime(nextShow)}
+                  dateTime={nextShow.datetime ?? nextShow.date}
                 >
-                  {isToday(new Date(nextShow.start.datetime)) ? (
-                    <>today</>
+                  {daysLeft > 0 ? (
+                    <>
+                      {daysLeft} {daysLeft === 1 ? "day" : "days"}
+                    </>
                   ) : (
-                    formatDistanceToNowStrict(
-                      new Date(
-                        nextShow.start.datetime ||
-                          setHours(new Date(nextShow.start.date), 16) ||
-                          "",
-                      ),
-                      { unit: "day" },
-                    )
+                    <>today</>
                   )}
                 </time>
               </a>{" "}
               at
             </span>{" "}
-            <a
-              className="venue"
-              target="_blank"
-              href={
-                nextShow.venue?.website ||
-                `https://maps.google.com/maps?q=${encodeURIComponent(
-                  (nextShow.venue && nextShow.venue.displayName) ||
-                    nextShow.location.city,
-                )}`
-              }
-            >
+            <a className="venue" target="_blank" href={venueLink(nextShow)}>
               <span className="whitespace-nowrap">
-                {nextShow.series?.displayName ||
-                  (nextShow.venue.id && nextShow.venue.displayName) ||
-                  nextShow.location.city}
+                {nextShow.seriesName ||
+                  (nextShow.venue.id && nextShow.venue.name) ||
+                  nextShow.city}
               </span>
             </a>
-            {nextShow.performance.length > 1 ? (
+            {others.length ? (
               <>
                 {" "}
                 with{" "}
                 <span className="otherHeadliners">
-                  {nextShow.performance
-                    .filter((p) => p.displayName !== "Exelerate")
-                    .map((p, i, arr) => (
-                      <Fragment key={p.artist.id}>
-                        {i === 0 ? null : i === arr.length - 1 ? (
-                          <> and </>
-                        ) : (
-                          <>, </>
-                        )}
-                        <a target="_blank" href={p.artist.uri}>
-                          <em>{p.displayName.replace(" (DK)", "")}</em>
-                        </a>
-                      </Fragment>
-                    ))}
+                  {others.map((p, i, arr) => (
+                    <Fragment key={p.id}>
+                      {i === 0 ? null : i === arr.length - 1 ? (
+                        <> and </>
+                      ) : (
+                        <>, </>
+                      )}
+                      <a target="_blank" href={p.uri}>
+                        <em>{p.name.replace(" (DK)", "")}</em>
+                      </a>
+                    </Fragment>
+                  ))}
                 </span>
               </>
             ) : null}
-            {ticketLink ? (
+            {nextShow.ticketLink ? (
               <>
                 <br />
                 <a
                   target="_blank"
-                  href={ticketLink}
+                  href={nextShow.ticketLink}
                   style={{ fontSize: "1.25em" }}
                 >
                   Get tickets
                 </a>
               </>
             ) : null}
-            {nextShows.length > 1 ? (
+            {showsThatAreOn.length > 1 ? (
               <span
                 className="whitespace-nowrap"
                 style={{ fontSize: "0.75em" }}
@@ -313,8 +266,8 @@ export function Home({
                   href={`https://www.songkick.com/artists/6777179-exelerate`}
                 >
                   <big>
-                    {nextShows.length - 1} future{" "}
-                    {nextShows.length - 1 === 1 ? "show" : "shows"}
+                    {showsThatAreOn.length - 1} future{" "}
+                    {showsThatAreOn.length - 1 === 1 ? "show" : "shows"}
                   </big>
                 </a>
               </span>
