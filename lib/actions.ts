@@ -39,19 +39,14 @@ export const getArtistById = async (artistId: number) =>
   ).then(({ resultsPage }) => resultsPage.results.artist ?? null);
 
 type BandMetaData = {
-  /** Only used when Songkick's image server cannot be asked; see below. */
-  knownToHaveAProfilePicture?: boolean;
   uri?: string;
-  hasExelerater?: boolean;
   mostRecentlyAt?: Date;
   playedWithCount?: number;
 };
 const bandMetaData = new Map<number, BandMetaData>([
-  [10189431, { knownToHaveAProfilePicture: true }],
   [
-    10413608,
+    10413608, // Dødnavn!
     {
-      knownToHaveAProfilePicture: true,
       playedWithCount: 1,
       mostRecentlyAt: new Date("2026-09-11"),
     },
@@ -60,69 +55,24 @@ const bandMetaData = new Map<number, BandMetaData>([
     9563419,
     {
       // Ethereal Kingdoms
-      knownToHaveAProfilePicture: true,
       mostRecentlyAt: new Date("2022-08-27"),
       playedWithCount: 6,
     },
   ],
-  [7313689, { knownToHaveAProfilePicture: true }],
-  [10413808, { knownToHaveAProfilePicture: true }],
   [
     1156526,
     {
       // Street Fighter
-      knownToHaveAProfilePicture: true,
       mostRecentlyAt: new Date("2024-05-11"),
       playedWithCount: 3,
     },
   ],
-
-  [6777179, { knownToHaveAProfilePicture: true }],
-  [8972589, { knownToHaveAProfilePicture: true }],
-  [9117009, { knownToHaveAProfilePicture: true }],
-  [287767, { knownToHaveAProfilePicture: true }],
-  [6647854, { knownToHaveAProfilePicture: true }],
-  [7659254, { knownToHaveAProfilePicture: true }],
-  [7737794, { knownToHaveAProfilePicture: true }],
-  [97697, { knownToHaveAProfilePicture: true }],
-  [496765, { knownToHaveAProfilePicture: true }],
-  [8065348, { knownToHaveAProfilePicture: true }],
-  [8717679, { knownToHaveAProfilePicture: true }],
-  [701479, { knownToHaveAProfilePicture: true }],
-  [5336153, { knownToHaveAProfilePicture: true }],
-  [10151949, { knownToHaveAProfilePicture: true }],
-  [9543069, { knownToHaveAProfilePicture: true }],
-  [8706753, { knownToHaveAProfilePicture: true }],
-  [173674, { knownToHaveAProfilePicture: true }],
-  [5216478, { knownToHaveAProfilePicture: true }],
-  [1654632, { knownToHaveAProfilePicture: true }],
-  [8446963, { knownToHaveAProfilePicture: true }],
-  [4876603, { knownToHaveAProfilePicture: true }],
   [
     33969, // Manticora
     {
-      knownToHaveAProfilePicture: true,
       uri: "https://www.manticora.dk/",
     },
   ],
-  [477845, { knownToHaveAProfilePicture: true }],
-  [10095150, { knownToHaveAProfilePicture: true }],
-  [10326019, { knownToHaveAProfilePicture: true }],
-  [10408671, { knownToHaveAProfilePicture: true }],
-  [10145975, { knownToHaveAProfilePicture: true }],
-  [10268652, { knownToHaveAProfilePicture: true }],
-  [4242016, { knownToHaveAProfilePicture: true }],
-  [10089035, { knownToHaveAProfilePicture: true }],
-  [9476064, { knownToHaveAProfilePicture: true }],
-  [7641719, { knownToHaveAProfilePicture: true }],
-  [7313694, { knownToHaveAProfilePicture: true }],
-  [7860594, { knownToHaveAProfilePicture: true }],
-  [4956413, { knownToHaveAProfilePicture: true }],
-  [8704733, { knownToHaveAProfilePicture: true }],
-  [10338546, { knownToHaveAProfilePicture: true }],
-  [7313684, { knownToHaveAProfilePicture: true }],
-  [137334, { knownToHaveAProfilePicture: true }],
-  [10418182, { knownToHaveAProfilePicture: true }],
 ]);
 
 export async function getBandsWeHavePlayedWith() {
@@ -186,14 +136,11 @@ export async function getBandsWeHavePlayedWith() {
     });
   }
 
-  // Ask Songkick's image server which bands have a picture. If it cannot say,
-  // fall back to the hand-kept flag in bandMetaData.
+  // Ask Songkick's image server which bands have a picture.
   const bands = await Promise.all(
     Array.from(bandsWeHavePlayedWith.values(), async (band) => ({
       ...band,
-      hasProfilePicture:
-        (await hasProfilePicture(band.id)) ??
-        Boolean(bandMetaData.get(band.id)?.knownToHaveAProfilePicture),
+      hasProfilePicture: await hasProfilePicture(band.id),
     })),
   );
 

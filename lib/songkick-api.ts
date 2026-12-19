@@ -27,11 +27,16 @@ export const profilePictureUrl = (artistId: number) =>
 // PNG of exactly this many bytes (real pictures are thousands of bytes).
 const BLANK_PICTURE_BYTES = 135;
 
+const savedResponses: Record<string, unknown> = snapshot;
+const today = () => new Date().toISOString().slice(0, 10);
+
 /**
  * Whether an artist has a profile picture on Songkick, found by asking for the
- * size of the image. `null` when that could not be determined.
+ * size of the image. If the image server cannot be asked, the answer saved in
+ * the snapshot is used (no picture for an artist that is not in it).
  */
 export async function hasProfilePicture(artistId: number) {
+  const key = `pictures/${artistId}`;
   try {
     const response = await fetch(profilePictureUrl(artistId), {
       method: "HEAD",
@@ -39,17 +44,16 @@ export async function hasProfilePicture(artistId: number) {
     });
     const bytes = Number(response.headers.get("content-length"));
     if (!response.ok || !bytes) throw new Error(`HTTP ${response.status}`);
-    return bytes !== BLANK_PICTURE_BYTES;
+    const hasPicture = bytes !== BLANK_PICTURE_BYTES;
+    responses.set(key, hasPicture);
+    return hasPicture;
   } catch (error) {
     const reason = error instanceof Error ? error.name : "error";
-    console.warn(`Could not check the picture of artist ${artistId} (${reason})`);
-    snapshotFallbacks++; // so the page is re-rendered sooner, like other fallbacks
-    return null;
+    snapshotFallbacks++;
+    console.warn(`Songkick ${key}: ${reason}. Using the saved snapshot.`);
+    return savedResponses[key] === true;
   }
 }
-
-const savedResponses: Record<string, unknown> = snapshot;
-const today = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Fetches a Songkick API path such as `events/123.json`.
