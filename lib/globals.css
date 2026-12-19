@@ -232,11 +232,11 @@ a.ftvLink:hover img {
   }
 
   .lazyBands a {
-    @apply shadow-lg shadow-black/40 flex-1 justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center;
+    @apply shadow-lg shadow-black/40 flex flex-1 justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center;
   }
   /* Tiles with a profile picture are square; the rest are text pills. */
   .lazyBands > div:first-child > a {
-    @apply flex rounded-[33%] aspect-square;
+    @apply rounded-[33%] aspect-square;
   }
   .lazyBands > div:last-child > a {
     @apply rounded-[33px];
