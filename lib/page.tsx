@@ -11,30 +11,39 @@ import {
   getUpcomingEvents,
 } from "./actions";
 import assets from "./assets.generated.json";
+import { profilePictureUrl } from "./songkick-api";
 import { testimonials } from "./reviews";
 import { ScoreSkulls, SkullDefs } from "./skull";
 
 /** Everything the page needs from Songkick. */
 export async function loadPageData() {
-  const nextShows = await getUpcomingEvents(6777179);
-  const bandsWeHavePlayedWith = await getBandsWeHavePlayedWith();
+  const concertIds = testimonials.flatMap((t) => t.songkickId ?? []);
+  const [nextShows, bandsWeHavePlayedWith, concertEntries] = await Promise.all([
+    getUpcomingEvents(6777179),
+    getBandsWeHavePlayedWith(),
+    Promise.all(
+      concertIds.map(async (id) => [id, await getEvent(id)] as const),
+    ),
+  ]);
+  const concerts = new Map(concertEntries);
   const [nextShow, ticketLink] = nextShows[0]?.uri
     ? await Promise.all([
         getEvent(nextShows[0].id),
-        fetch(nextShows[0].uri)
+        // The ticket link only exists on Songkick's web page for the show. It is
+        // a nice-to-have: if that page is slow or down, render without it.
+        fetch(nextShows[0].uri, { signal: AbortSignal.timeout(10_000) })
           .then((r) => r.text())
           .then((html) => {
             const path = html.match(/(\/tickets\/[0-9]+\?)/)?.[1];
             return path ? new URL(path, "https://www.songkick.com").href : null;
+          })
+          .catch((error: unknown) => {
+            const reason = error instanceof Error ? error.name : "error";
+            console.warn(`No ticket link (${reason})`);
+            return null;
           }),
       ])
     : [];
-  const concertIds = testimonials.flatMap((t) => t.songkickId ?? []);
-  const concerts = new Map(
-    await Promise.all(
-      concertIds.map(async (id) => [id, await getEvent(id)] as const),
-    ),
-  );
 
   return { nextShows, nextShow, ticketLink, concerts, bandsWeHavePlayedWith };
 }
@@ -230,10 +239,10 @@ export function Home({
               target="_blank"
               href={
                 nextShow.venue?.website ||
-                `https://maps.google.com/maps?q=${
+                `https://maps.google.com/maps?q=${encodeURIComponent(
                   (nextShow.venue && nextShow.venue.displayName) ||
-                  nextShow.location.city
-                }`
+                    nextShow.location.city,
+                )}`
               }
             >
               <span className="whitespace-nowrap">
@@ -472,19 +481,13 @@ export function Home({
       <div className="lazyBands">
         <div className="grid gap-4 max-w-400 mx-auto my-[4vh] items-center place-content-center grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
           {bandsWeHavePlayedWith
-            .filter(
-              (band) =>
-                "knownToHaveAProfilePicture" in band &&
-                band.knownToHaveAProfilePicture,
-            )
+            .filter((band) => band.hasProfilePicture)
             .map((band) => (
               <a
                 key={band.id}
                 href={band.uri}
                 target="_blank"
-                style={{
-                  backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
-                }}
+                style={{ backgroundImage: `url(${profilePictureUrl(band.id)})` }}
               >
                 {band.displayName.replace(" (DK)", "")}
               </a>
@@ -492,23 +495,11 @@ export function Home({
         </div>
         <div className="grid gap-4 max-w-400 mx-auto my-[4vh] items-center place-content-center grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
           {bandsWeHavePlayedWith
-            .filter(
-              (band) =>
-                !(
-                  "knownToHaveAProfilePicture" in band &&
-                  band.knownToHaveAProfilePicture
-                ),
-            )
+            .filter((band) => !band.hasProfilePicture)
             .toSorted((a, b) => a.displayName.localeCompare(b.displayName))
             .map((band) => (
-              <a
-                key={band.id}
-                href={band.uri}
-                target="_blank"
-                style={{
-                  backgroundImage: `url(https://images.sk-static.com/images/media/profile_images/artists/${band.id}/huge_avatar)`,
-                }}
-              >
+              // No picture: Songkick only has a blank placeholder for these.
+              <a key={band.id} href={band.uri} target="_blank">
                 {band.displayName.replace(" (DK)", "")}
               </a>
             ))}

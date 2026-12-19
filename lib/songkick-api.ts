@@ -20,6 +20,34 @@ export const responses = new Map<string, unknown>();
 /** How many requests have been answered from the snapshot instead of Songkick. */
 export let snapshotFallbacks = 0;
 
+export const profilePictureUrl = (artistId: number) =>
+  `https://images.sk-static.com/images/media/profile_images/artists/${artistId}/huge_avatar`;
+
+// For an artist without a picture Songkick serves a blank, fully transparent
+// PNG of exactly this many bytes (real pictures are thousands of bytes).
+const BLANK_PICTURE_BYTES = 135;
+
+/**
+ * Whether an artist has a profile picture on Songkick, found by asking for the
+ * size of the image. `null` when that could not be determined.
+ */
+export async function hasProfilePicture(artistId: number) {
+  try {
+    const response = await fetch(profilePictureUrl(artistId), {
+      method: "HEAD",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const bytes = Number(response.headers.get("content-length"));
+    if (!response.ok || !bytes) throw new Error(`HTTP ${response.status}`);
+    return bytes !== BLANK_PICTURE_BYTES;
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "error";
+    console.warn(`Could not check the picture of artist ${artistId} (${reason})`);
+    snapshotFallbacks++; // so the page is re-rendered sooner, like other fallbacks
+    return null;
+  }
+}
+
 const savedResponses: Record<string, unknown> = snapshot;
 const today = () => new Date().toISOString().slice(0, 10);
 

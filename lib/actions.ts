@@ -1,5 +1,5 @@
 import { Songkick } from "./songkick";
-import { fetchSongkick } from "./songkick-api";
+import { fetchSongkick, hasProfilePicture } from "./songkick-api";
 
 /** Collects every page of a paginated event list (50 per page). */
 const getAllEvents = async (path: string) => {
@@ -39,6 +39,7 @@ export const getArtistById = async (artistId: number) =>
   ).then(({ resultsPage }) => resultsPage.results.artist ?? null);
 
 type BandMetaData = {
+  /** Only used when Songkick's image server cannot be asked; see below. */
   knownToHaveAProfilePicture?: boolean;
   uri?: string;
   hasExelerater?: boolean;
@@ -185,7 +186,18 @@ export async function getBandsWeHavePlayedWith() {
     });
   }
 
-  return Array.from(bandsWeHavePlayedWith.values())
+  // Ask Songkick's image server which bands have a picture. If it cannot say,
+  // fall back to the hand-kept flag in bandMetaData.
+  const bands = await Promise.all(
+    Array.from(bandsWeHavePlayedWith.values(), async (band) => ({
+      ...band,
+      hasProfilePicture:
+        (await hasProfilePicture(band.id)) ??
+        Boolean(bandMetaData.get(band.id)?.knownToHaveAProfilePicture),
+    })),
+  );
+
+  return bands
     .toSorted((a, b) => a.displayName.localeCompare(b.displayName))
     .toSorted((a, b) => b.mostRecentlyAt.getTime() - a.mostRecentlyAt.getTime())
     .toSorted((a, b) => b.playedWithCount - a.playedWithCount)
@@ -195,13 +207,7 @@ export async function getBandsWeHavePlayedWith() {
       if (a.soonestAt < now) return 1;
       return a.soonestAt.getTime() - b.soonestAt.getTime();
     })
-    .toSorted((a, b) => {
-      const aHasProfilePicture =
-        "knownToHaveAProfilePicture" in a && a.knownToHaveAProfilePicture;
-      const bHasProfilePicture =
-        "knownToHaveAProfilePicture" in b && b.knownToHaveAProfilePicture;
-      if (aHasProfilePicture && !bHasProfilePicture) return -1;
-      if (!aHasProfilePicture && bHasProfilePicture) return 1;
-      return 0;
-    });
+    .toSorted(
+      (a, b) => Number(b.hasProfilePicture) - Number(a.hasProfilePicture),
+    );
 }
