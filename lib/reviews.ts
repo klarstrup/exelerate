@@ -182,7 +182,7 @@ export const testimonials = [
     type: "release",
     release: godOfManSingle,
     date: new Date("2022-11-25"),
-    url: "http://www.hardrockinfo.com/reviews/2022/november.html#exelerate-god",
+    url: "https://www.hardrockinfo.com/reviews/2022/november.html#exelerate-god",
     archiveUrl:
       "https://web.archive.org/web/20250315073601/http://www.hardrockinfo.com/reviews/2022/november.html#exelerate-god",
     source: "HARD ROCK INFO",
@@ -517,7 +517,7 @@ export const testimonials = [
     type: "release",
     release: theMadnessSingle,
     date: new Date("2025-06-05"),
-    url: "http://www.hardrockinfo.com/reviews/2025/june.html#exe-mad",
+    url: "https://www.hardrockinfo.com/reviews/2025/june.html#exe-mad",
     archiveUrl:
       "https://web.archive.org/web/20250525223253/http://www.hardrockinfo.com/reviews/2025/june.html#exe-mad",
     source: "HARD ROCK INFO",
@@ -663,7 +663,7 @@ export const testimonials = [
     type: "release",
     release: hellForTheHelpLessAlbum,
     date: new Date("2025-09-14"),
-    url: "http://musikatlas.at/special-content/news-detail/news/exelerate-hell-for-the-helpless/?tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Baction%5D=detail&cHash=df736cf22d06061d608d48341c3c18f5",
+    url: "https://musikatlas.at/special-content/news-detail/news/exelerate-hell-for-the-helpless/?tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Baction%5D=detail&cHash=df736cf22d06061d608d48341c3c18f5",
     archiveUrl:
       "https://web.archive.org/web/20250915141355/http://musikatlas.at/special-content/news-detail/news/exelerate-hell-for-the-helpless/?tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Baction%5D=detail&cHash=df736cf22d06061d608d48341c3c18f5",
     source: "Musikatlas.at",

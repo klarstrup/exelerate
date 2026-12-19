@@ -140,6 +140,8 @@ export async function getBandsWeHavePlayedWith() {
   const bands = await Promise.all(
     Array.from(bandsWeHavePlayedWith.values(), async (band) => ({
       ...band,
+      // Songkick still hands out plain-http addresses for some artists.
+      uri: band.uri.replace(/^http:\/\/www\.songkick\.com\//, "https://www.songkick.com/"),
       hasProfilePicture: await hasProfilePicture(band.id),
     })),
   );
