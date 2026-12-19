@@ -311,7 +311,7 @@ export function Home({
         <div className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 flex justify-around flex-wrap my-[4vh]">
           <a
             href="https://www.facebook.com/Exelerateband"
-            title="Main social"
+            title="Facebook"
             target="_blank"
             className="flex-1 text-center"
           >
@@ -319,7 +319,7 @@ export function Home({
           </a>
           <a
             href="https://www.instagram.com/exeleratedk"
-            title="Secondary social"
+            title="Instagram"
             target="_blank"
             className="flex-1 text-center"
           >
@@ -327,7 +327,7 @@ export function Home({
           </a>
           <a
             href="https://open.spotify.com/artist/0jRw54h5J5HeIkexDiOHZC"
-            title="song downloading/purchasing"
+            title="Spotify"
             target="_blank"
             className="flex-1 text-center"
           >
@@ -335,7 +335,7 @@ export function Home({
           </a>
           <a
             href="https://youtube.com/user/ExelerateDK"
-            title="Videos"
+            title="YouTube"
             target="_blank"
             className="flex-1 text-center"
           >
