@@ -87,14 +87,15 @@ export function Document({
         style={{
           padding: "16px",
           minHeight: "100vh",
-          backgroundImage: `url('${background.image}'), url('data:image/jpeg;base64,${background.placeholder}')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center center",
-          backgroundRepeat: "no-repeat",
-          backgroundAttachment: "fixed",
         }}
       >
+        {/* The background, pinned to the screen: first the tiny placeholder,
+            then the still (the poster), then the video once it plays. The still
+            lives here and not on <body> because iPhones do not support a pinned
+            background on a scrolling element: they stretch the picture over the
+            whole length of the page, which is slow and glitchy to scroll. */}
         <video
+          poster={background.image}
           style={{
             width: "100%",
             height: "100%",
@@ -103,6 +104,7 @@ export function Document({
             left: 0,
             zIndex: -1,
             objectFit: "cover",
+            background: `url('data:image/jpeg;base64,${background.placeholder}') center / cover no-repeat`,
           }}
           autoPlay
           loop

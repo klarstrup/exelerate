@@ -226,3 +226,18 @@ a.ftvLink:hover img {
 .reviews > li > div:first-child a + a {
   color: white !important;
 }
+
+/* Phones and tablets. Blurring what is behind every review card is by far the
+   most expensive thing on the page to draw (the video behind keeps changing, so
+   it is redone every frame) and made scrolling stutter and glitch on slower
+   phones. Without the blur the pinned From The Vaults logo would show through
+   the cards, so there it stays at the top of the page instead. */
+@media (pointer: coarse) {
+  .reviews > li {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  a.ftvLink {
+    position: absolute;
+  }
+}
