@@ -468,7 +468,9 @@ export function Home({
                   ) : null}
                 </div>
                 <div>
-                  <p className={`q${quoteSize}`}>{testimonial.pullQuote}</p>
+                  <p className={`q${quoteSize}`} lang={testimonial.lang}>
+                    {testimonial.pullQuote}
+                  </p>
                 </div>
               </li>
             );
