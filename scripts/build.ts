@@ -115,6 +115,52 @@ await writeFile(
   ) + "\n",
 );
 
+// /favicon.ico, for the pages without an icon link (the rider) and for apps and
+// crawlers that only ever ask for that path. An .ico file can simply wrap a PNG.
+const icoImage = await sharp(new URL("public/icon.png", root).pathname)
+  .resize(48, 48)
+  .png({ compressionLevel: 9 })
+  .toBuffer();
+const icoHeader = Buffer.alloc(22);
+icoHeader.writeUInt16LE(1, 2); // type: icon
+icoHeader.writeUInt16LE(1, 4); // one image
+icoHeader.writeUInt8(48, 6); // width
+icoHeader.writeUInt8(48, 7); // height
+icoHeader.writeUInt16LE(1, 10); // colour planes
+icoHeader.writeUInt16LE(32, 12); // bits per pixel
+icoHeader.writeUInt32LE(icoImage.length, 14);
+icoHeader.writeUInt32LE(icoHeader.length, 18); // where the image starts
+await writeFile(new URL("favicon.ico", staticDir), Buffer.concat([icoHeader, icoImage]));
+
+// The page for addresses that do not exist (see the "error" route below).
+await writeFile(
+  new URL("404.html", staticDir),
+  `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found - Exelerate</title>
+<link rel="icon" href="${favicon}" sizes="96x96" type="image/png">
+<style>
+@font-face { font-family: "Bebas Neue"; src: url(${fontLatin}) format("woff2"); font-display: swap; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; background: black; color: #ccc; font-family: "Bebas Neue", Arial, sans-serif; text-align: center; }
+img { height: 35vh; width: auto; filter: invert(1); }
+h1 { margin: 0; font-size: 3rem; font-weight: 400; line-height: 1; }
+a { color: #ffd400; text-decoration: none; font-size: 2.25rem; }
+a:hover, a:active { color: #fefa00; }
+</style>
+</head>
+<body>
+<img src="${logo.src}" srcset="${logo.srcSet}" sizes="${logo.sizes}" width="${logo.width}" height="${logo.height}" alt="Exelerate">
+<h1>This page does not exist</h1>
+<a href="/">Go to exelerate.dk</a>
+</body>
+</html>
+`,
+);
+
 // On Vercel, refresh the Songkick snapshot so the function's fallback data is
 // as fresh as the deploy. If Songkick is unreachable, the committed one is kept.
 // (Locally this is skipped so a build does not touch a tracked file.)
@@ -174,6 +220,9 @@ await writeFile(
         { src: "^/rider/?$", dest: "/rider/index.html" },
         { src: "^/tech/no-iem/?$", dest: "/tech/no-iem.html" },
         { handle: "filesystem" },
+        // Anything that matched nothing gets the 404 page.
+        { handle: "error" },
+        { src: "^/.*$", status: 404, dest: "/404.html" },
       ],
     },
     null,

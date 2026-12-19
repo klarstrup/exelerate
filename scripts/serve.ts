@@ -44,6 +44,8 @@ const types: Record<string, string> = {
   ".js": "text/javascript",
   ".json": "application/json",
   ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".avif": "image/avif",
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
@@ -87,6 +89,7 @@ createServer(async (request, response) => {
       })
       .end(data);
   } catch {
-    response.writeHead(404).end("Not found");
+    const notFound = await readFile(new URL("static/404.html", out));
+    response.writeHead(404, { "Content-Type": types[".html"] }).end(notFound);
   }
 }).listen(port, () => console.log(`http://localhost:${port}`));
