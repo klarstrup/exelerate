@@ -92,7 +92,6 @@ export function Document({
       </head>
       <body
         style={{
-          margin: 0,
           padding: "16px",
           minHeight: "100vh",
           backgroundImage: `url('${background.image}'), url('data:image/jpeg;base64,${background.placeholder}')`,

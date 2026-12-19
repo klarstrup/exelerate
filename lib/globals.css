@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/* Only these files contain Tailwind classes; scanning the whole project picks
+   up stray words (in JSON, scripts, the README) as if they were utilities. */
+@import "tailwindcss" source(none);
+@source "./page.tsx";
+@source "./document.tsx";
+@source "./skull.tsx";
 
 /* Bebas Neue, self-hosted. The build replaces the FONT_ names with hashed URLs.
    The fallback face is Arial resized to Bebas Neue's metrics, so text does not
@@ -35,13 +40,8 @@
 body {
   background-color: black;
   font-family: "Bebas Neue", "Bebas Neue Fallback";
-  font-weight: 400;
-  font-style: normal;
   color: #ccc;
-  height: 100%;
   text-rendering: optimizeLegibility;
-  font-display: swap;
-  position: relative;
 }
 
 a {
@@ -57,13 +57,7 @@ a:active {
 .nextGig {
   line-height: 1.225em;
   font-weight: lighter;
-
   text-align: center;
-}
-@media (min-width: 767px) {
-  .nextGig {
-    flex: 1;
-  }
 }
 
 a.ftvLink img {
@@ -74,18 +68,8 @@ a.ftvLink:hover img {
   filter: invert(20%) sepia(85%) saturate(1638%) hue-rotate(2deg)
     brightness(108%) contrast(102%);
 }
-@keyframes blurIn {
-  0% {
-    backdrop-filter: blur(100px);
-  }
-  100% {
-    backdrop-filter: blur(0px);
-  }
-}
 .nextGig time {
   white-space: nowrap;
-}
-.nextGig time {
   cursor: pointer;
 }
 
@@ -98,20 +82,15 @@ a.ftvLink:hover img {
   font-style: normal;
 }
 
-.otherHeadliners a {
-  white-space: nowrap;
-}
-
+/* Not a no-op: this empty, smaller box makes each line of the next-show block
+   a fraction taller, which the layout below it depends on. */
 .otherHeadliners a::before {
-  white-space: normal;
   content: "";
-  font-weight: inherit;
-  color: #ccc;
   font-size: 0.9em;
 }
 
-.otherHeadliners a:first-child::before {
-  content: "";
+.otherHeadliners a {
+  white-space: nowrap;
 }
 
 /* Review score icons, see lib/skull.tsx */
@@ -185,7 +164,7 @@ a.ftvLink:hover img {
     @apply flex flex-col flex-1;
   }
   .reviews > li > div:first-child a {
-    @apply text-shadow-md text-shadow-black/40 whitespace-nowrap;
+    @apply whitespace-nowrap;
   }
   .reviews > li > div:first-child a:first-child {
     @apply font-bold text-xl;
@@ -232,7 +211,7 @@ a.ftvLink:hover img {
   }
 
   .lazyBands a {
-    @apply shadow-lg shadow-black/40 flex flex-1 justify-self-center items-end justify-center gap-2 text-xl lg:text-3xl leading-none text-center;
+    @apply shadow-lg shadow-black/40 flex items-end justify-center text-xl lg:text-3xl leading-none text-center;
   }
   /* Tiles with a profile picture are square; the rest are text pills. */
   .lazyBands > div:first-child > a {

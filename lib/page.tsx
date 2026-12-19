@@ -188,7 +188,7 @@ export function Home({
         />
       </a>
       <div className="text-center text-5xl lg:text-8xl my-[4vh] text-shadow-lg text-shadow-black/40">
-        <div className="text-[#ccc] text-2xl lg:text-5xl leading-none">
+        <div className="text-2xl lg:text-5xl leading-none">
           NEW ALBUM
         </div>
         <span className="-ml-3">&quot;</span>
@@ -200,7 +200,7 @@ export function Home({
           STREAMING EVERYWHERE
         </div>
       </div>
-      <div className="mx-auto text-shadow-lg text-shadow-black/80 items-start relative">
+      <div className="text-shadow-lg text-shadow-black/80">
         {nextShow ? (
           <center className="nextGig text-3xl lg:text-6xl my-[4vh]">
             Next show is{" "}
@@ -298,7 +298,7 @@ export function Home({
           </center>
         ) : null}
         <div
-          className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 self-stretch flex flex-row justify-around flex-wrap my-[4vh]"
+          className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 flex justify-around flex-wrap my-[4vh]"
         >
           <a
             href="https://www.facebook.com/Exelerateband"
@@ -475,7 +475,7 @@ export function Home({
         </div>
       </div>
       <div className="lazyBands">
-        <div className="grid gap-4 max-w-400 mx-auto my-[4vh] text-shadow-lg justify-center items-center place-content-center content-center text-shadow-black/40 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+        <div className="grid gap-4 max-w-400 mx-auto my-[4vh] items-center place-content-center grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
           {bandsWeHavePlayedWith
             .filter(
               (band) =>
@@ -495,7 +495,7 @@ export function Home({
               </a>
             ))}
         </div>
-        <div className="grid gap-4 max-w-400 mx-auto my-[4vh] text-shadow-lg justify-center items-center place-content-center content-center text-shadow-black/40 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+        <div className="grid gap-4 max-w-400 mx-auto my-[4vh] items-center place-content-center grid-cols-[repeat(auto-fill,minmax(120px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
           {bandsWeHavePlayedWith
             .filter(
               (band) =>
