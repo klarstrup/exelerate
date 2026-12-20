@@ -6,7 +6,7 @@
     "dev": "bun scripts/serve.ts --watch",
     "build": "bun scripts/build.ts",
     "start": "bun scripts/serve.ts",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives",
     "ts": "bun check",
     "ci": "bun run build && bun run --parallel ts lint test",
     "test": "bun test",

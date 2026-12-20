@@ -42,7 +42,6 @@ export function ScoreSkulls({
     >
       {Array.from({ length: count }, (_, i) => (
         <use
-          // oxlint-disable-next-line react/no-array-index-key -- static row of icons
           key={i}
           href="#skull"
           x={i * PITCH}

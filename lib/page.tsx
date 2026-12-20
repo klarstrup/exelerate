@@ -99,7 +99,6 @@ export function Home({
     <>
       <script
         type="application/ld+json"
-        // oxlint-disable-next-line react/no-danger -- JSON-LD; jsonLd() escapes "<"
         dangerouslySetInnerHTML={{
           __html: jsonLd(bandJsonLd),
         }}
@@ -107,7 +106,6 @@ export function Home({
       {shows.length ? (
         <script
           type="application/ld+json"
-          // oxlint-disable-next-line react/no-danger -- JSON-LD; jsonLd() escapes "<"
           dangerouslySetInnerHTML={{ __html: jsonLd(shows.map(musicEvent)) }}
         />
       ) : null}
