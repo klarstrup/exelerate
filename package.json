@@ -8,7 +8,7 @@
     "start": "bun scripts/serve.ts",
     "lint": "oxlint",
     "ts": "bun check",
-    "ci": "bun run build && bunx npm-run-all --parallel ts lint test",
+    "ci": "bun run build && bun run --parallel ts lint test",
     "test": "bun test",
     "snapshot": "bun scripts/songkick-snapshot.ts",
     "links": "bun scripts/check-links.ts"
