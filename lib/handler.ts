@@ -9,6 +9,9 @@ const RETRY_SECONDS = 600; // when Songkick was unreachable, try again sooner
 // How much longer an old page may still be served (while a fresh one renders in
 // the background).
 const STALE_OK_SECONDS = 43_200; // 12 hours
+// If a later render fails (a bug, an outage), the CDN goes on serving this one for
+// up to a day in place of the error page. The day count may then be a day behind.
+const STALE_IF_ERROR_SECONDS = 86_400;
 
 /** The Vercel Function behind "/". The build bundles it into .vercel/output. */
 export default async function handler(
@@ -26,7 +29,7 @@ export default async function handler(
     response.setHeader("Content-Type", "text/html; charset=utf-8");
     response.setHeader(
       "Cache-Control",
-      `public, max-age=0, s-maxage=${fresh}, stale-while-revalidate=${staleOk}`,
+      `public, max-age=0, s-maxage=${fresh}, stale-while-revalidate=${staleOk}, stale-if-error=${STALE_IF_ERROR_SECONDS}`,
     );
     response.end(html);
   } catch (error) {
