@@ -27,6 +27,11 @@ export const profilePictureUrl = (artistId: number) =>
 // PNG of exactly this many bytes (real pictures are thousands of bytes).
 const BLANK_PICTURE_BYTES = 135;
 
+// Songkick normally answers in a fraction of a second. When it hangs instead, a visitor
+// waits this long (once for the show list, once more for the details) before the saved
+// snapshot takes over.
+const TIMEOUT_MS = 5000;
+
 const savedResponses: Record<string, unknown> = snapshot;
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -40,7 +45,7 @@ export async function hasProfilePicture(artistId: number) {
   try {
     const response = await fetch(profilePictureUrl(artistId), {
       method: "HEAD",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const bytes = Number(response.headers.get("content-length"));
     if (!response.ok || !bytes) throw new Error(`HTTP ${response.status}`);
@@ -72,7 +77,7 @@ export async function fetchSongkick<Results>(
   try {
     const url = new URL(path, "https://api.songkick.com/api/3.0/");
     url.searchParams.set("apikey", process.env.SONGKICK_APIKEY ?? "");
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (res.status === 404) {
       return { resultsPage: { status: "error", results: {} } };
     }
