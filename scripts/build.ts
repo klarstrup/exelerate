@@ -229,6 +229,9 @@ await writeFile(
     launcherType: "Nodejs",
     shouldAddHelpers: false,
     maxDuration: 60,
+    // Songkick answers from Europe, and most visitors are there too. From the default
+    // region (Washington, D.C.) every Songkick request crossed the Atlantic and back.
+    regions: ["lhr1"],
   }),
 );
 
