@@ -9,7 +9,7 @@ The website of the band Exelerate. One page, no framework, no client-side JavaSc
 - Shows, the band list and concert details come from Songkick (`lib/actions.ts`). If Songkick is unreachable, the saved responses in `lib/songkick-snapshot.json` are used and the CDN retries after 10 minutes.
 - The show logic (`lib/shows.ts`, `ticket-link.ts`, `event-schema.ts`, `dates.ts` and their tests) is shared with the vulvatorious.live repo: keep the two copies the same, apart from how `shows.ts` loads from Songkick.
 - Reviews live in `lib/reviews.ts`.
-- `public/` is served as is (the rider pages, the share image, the icon).
+- `public/` is served as is (the rider pages and their font, the share image, the icon).
 - The build also writes `/favicon.ico` and the "page not found" page (`scripts/build.ts`).
 
 ## Common edits

@@ -241,7 +241,8 @@ await writeFile(
         { src: "^/tech/?$", status: 307, headers: { Location: "/rider" } },
         { src: "^/tech/iem/?$", status: 307, headers: { Location: "/rider" } },
         {
-          src: "^/assets/.+$",
+          // /fonts holds the rider pages' font; its file name carries its version.
+          src: "^/(assets|fonts)/.+$",
           headers: { "Cache-Control": "public, max-age=31536000, immutable" },
           continue: true,
         },
