@@ -5,9 +5,11 @@
 @source "./document.tsx";
 @source "./skull.tsx";
 
-/* Bebas Neue, self-hosted. The build replaces the FONT_ names with hashed URLs.
-   The fallback face is Arial resized to Bebas Neue's metrics, so text does not
-   jump when the real font arrives. */
+/* Bebas Neue, self-hosted. The build replaces the two FONT_ names below: the
+   main one with the font file itself (a data: URL, so there is no wait for
+   it), the other with a hashed URL (only fetched for the few letters it holds,
+   like the Polish ones). The fallback face is Arial resized to Bebas Neue's
+   metrics, for those. */
 @font-face {
   font-family: "Bebas Neue";
   font-style: normal;

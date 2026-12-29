@@ -103,14 +103,25 @@ const [madness, impendingDoom] = await Promise.all(
   }),
 );
 
+// The main font file goes into the stylesheet itself (which is inlined in the
+// page), so the text is in Bebas Neue from the first frame. As a separate file
+// it arrived just after the first paint, and the text re-wrapped while being
+// read: on a phone the album title lost a line and everything below jumped up.
+const fontLatinInline = `data:font/woff2;base64,${(
+  await source("fonts/bebas-neue-latin.woff2")
+).toString("base64")}`;
+
 // Tailwind compiles globals.css, scanning the project for the classes in use.
 const cssPath = new URL("lib/globals.css", root).pathname;
 const { css } = await postcss([tailwind({ optimize: { minify: true } })]).process(
   (await readFile(cssPath, "utf8"))
     .replace("FONT_LATIN_EXT", fontLatinExt)
-    .replace("FONT_LATIN", fontLatin),
+    .replace("FONT_LATIN", fontLatinInline),
   { from: cssPath },
 );
+if (css.includes("FONT_LATIN")) {
+  throw new Error("globals.css: a FONT_ name was not replaced (is one named in a comment?)");
+}
 
 await writeFile(
   new URL("lib/assets.generated.json", root),
@@ -122,7 +133,6 @@ await writeFile(
       favicon,
       touchIcon,
       backgrounds: { madness, impendingDoom },
-      fontPreload: fontLatin,
     },
     null,
     1,

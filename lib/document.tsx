@@ -72,13 +72,6 @@ export function Document({
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={shareImage} />
         <meta name="twitter:image:alt" content="Exelerate" />
-        <link
-          rel="preload"
-          href={assets.fontPreload}
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         {/* React adds the preload for the logo itself (it has fetchPriority="high"). */}
         {/* The whole stylesheet, inlined by the build: no extra request. */}
         <style dangerouslySetInnerHTML={{ __html: assets.css }} />
