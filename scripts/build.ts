@@ -224,7 +224,9 @@ await writeFile(
 await writeFile(
   new URL(".vc-config.json", functionDir),
   JSON.stringify({
-    runtime: "nodejs24.x",
+    // Node 26's fetch speaks HTTP/2, so the ~100 Songkick requests of a render share one
+    // connection per host. On Node 24 each one opened its own (75 for the band pictures).
+    runtime: "nodejs26.x",
     handler: "index.js",
     launcherType: "Nodejs",
     shouldAddHelpers: false,
