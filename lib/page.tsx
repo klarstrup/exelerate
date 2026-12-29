@@ -49,7 +49,12 @@ export function Home({
   bandsWeHavePlayedWith,
 }: Awaited<ReturnType<typeof loadPageData>>) {
   // Cancelled and postponed shows are not announced (search engines still get them, marked).
-  const showsThatAreOn = shows.filter((show) => !statusLabel(show));
+  // Nor is a show that is over: Songkick can go on listing one after its last day, and it
+  // would be announced as "today".
+  const today = todayInCopenhagen();
+  const showsThatAreOn = shows.filter(
+    (show) => !statusLabel(show) && (show.endDate ?? show.date) >= today,
+  );
   const nextShow = showsThatAreOn.at(0);
   const daysLeft = nextShow ? daysUntil(nextShow.date) : 0;
   const others = nextShow ? otherPerformers(nextShow) : [];
