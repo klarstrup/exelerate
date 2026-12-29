@@ -194,7 +194,7 @@ export function Home({
       </div>
       <div className="text-shadow-lg text-shadow-black/80">
         {nextShow ? (
-          <center className="nextGig text-3xl lg:text-6xl my-[4vh]">
+          <div className="nextGig text-3xl lg:text-6xl my-[4vh]">
             Next show is{" "}
             <span>
               {daysLeft > 0 ? <>in </> : null}
@@ -270,7 +270,7 @@ export function Home({
                 </a>
               </span>
             ) : null}
-          </center>
+          </div>
         ) : null}
         <div className="max-w-360 mx-auto leading-none text-4xl lg:text-7xl gap-x-[6vw] lg:gap-x-0 gap-y-[1vh] lg:gap-y-0 flex justify-around flex-wrap my-[4vh]">
           <a

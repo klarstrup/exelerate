@@ -99,6 +99,8 @@ export function Document({
             background on a scrolling element: they stretch the picture over the
             whole length of the page, which is slow and glitchy to scroll. */}
         <video
+          // Decoration only: keep it away from screen readers.
+          aria-hidden="true"
           poster={background.image}
           style={{
             width: "100%",
