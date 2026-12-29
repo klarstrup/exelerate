@@ -6,6 +6,7 @@ The website of the band Exelerate. One page, no framework, no client-side JavaSc
 
 - `lib/page.tsx` and `lib/document.tsx` are React components that are only ever rendered to an HTML string.
 - `lib/handler.ts` is a Vercel Function that renders the page on request. It runs in London (`lhr1`), near Songkick's servers. Vercel's CDN caches the result for 200 minutes and keeps serving the old copy while a new one renders, but never past midnight in Copenhagen, because the page counts the days to the next show. If a render fails, the CDN serves the last good page for up to a day instead of an error.
+- Links from Facebook and the like arrive as `/?fbclid=…`. The CDN would treat each one as a separate page and render it again, so the routes in `scripts/build.ts` redirect such addresses to `/`.
 - Shows, the band list and concert details come from Songkick (`lib/actions.ts`). If Songkick is unreachable, the saved responses in `lib/songkick-snapshot.json` are used and the CDN retries after 10 minutes.
 - The show logic (`lib/shows.ts`, `ticket-link.ts`, `event-schema.ts`, `dates.ts` and their tests) is shared with the vulvatorious.live repo: keep the two copies the same, apart from how `shows.ts` loads from Songkick.
 - Reviews live in `lib/reviews.ts`.
