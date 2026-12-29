@@ -72,6 +72,17 @@ export function Document({
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={shareImage} />
         <meta name="twitter:image:alt" content="Exelerate" />
+        {/* The font is inside the stylesheet below as this same data: URL. Chrome
+            only has an embedded font ready for its first frame if it is preloaded
+            too; without this it draws one frame in the fallback font first. The
+            repeat costs next to nothing once the page is compressed. */}
+        <link
+          rel="preload"
+          href={assets.fontInline}
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         {/* React adds the preload for the logo itself (it has fetchPriority="high"). */}
         {/* The whole stylesheet, inlined by the build: no extra request. */}
         <style dangerouslySetInnerHTML={{ __html: assets.css }} />

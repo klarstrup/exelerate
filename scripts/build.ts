@@ -107,6 +107,7 @@ const [madness, impendingDoom] = await Promise.all(
 // page), so the text is in Bebas Neue from the first frame. As a separate file
 // it arrived just after the first paint, and the text re-wrapped while being
 // read: on a phone the album title lost a line and everything below jumped up.
+// The page also preloads this same data: URL (see document.tsx).
 const fontLatinInline = `data:font/woff2;base64,${(
   await source("fonts/bebas-neue-latin.woff2")
 ).toString("base64")}`;
@@ -122,6 +123,9 @@ const { css } = await postcss([tailwind({ optimize: { minify: true } })]).proces
 if (css.includes("FONT_LATIN")) {
   throw new Error("globals.css: a FONT_ name was not replaced (is one named in a comment?)");
 }
+if (!css.includes(fontLatinInline)) {
+  throw new Error("The compiled stylesheet no longer holds the font's data: URL as written.");
+}
 
 await writeFile(
   new URL("lib/assets.generated.json", root),
@@ -133,6 +137,7 @@ await writeFile(
       favicon,
       touchIcon,
       backgrounds: { madness, impendingDoom },
+      fontInline: fontLatinInline,
     },
     null,
     1,

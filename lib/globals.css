@@ -24,7 +24,8 @@
   font-family: "Bebas Neue";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  /* Embedded, so it is there at once: never draw this text in the fallback. */
+  font-display: block;
   src: url(FONT_LATIN) format("woff2");
   unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC,
     U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
