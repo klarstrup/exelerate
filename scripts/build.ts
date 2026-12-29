@@ -237,23 +237,6 @@ await writeFile(
   }),
 );
 
-// Links from Facebook, Instagram, Google and newsletters arrive with a tracking parameter
-// (/?fbclid=...). The CDN counts every such address as a page of its own and would render
-// it from scratch each time. The page takes no parameters, so these visitors are sent on
-// to "/", which is cached.
-const trackingParameters = [
-  "fbclid",
-  "gclid",
-  "srsltid",
-  "msclkid",
-  "ttclid",
-  "twclid",
-  "mc_cid",
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-];
-
 await writeFile(
   new URL("config.json", out),
   JSON.stringify(
@@ -262,12 +245,6 @@ await writeFile(
       routes: [
         { src: "^/tech/?$", status: 307, headers: { Location: "/rider" } },
         { src: "^/tech/iem/?$", status: 307, headers: { Location: "/rider" } },
-        ...trackingParameters.map((key) => ({
-          src: "^/$",
-          has: [{ type: "query", key }],
-          status: 307,
-          headers: { Location: "/" },
-        })),
         {
           // /fonts holds the rider pages' font; its file name carries its version.
           src: "^/(assets|fonts)/.+$",
